@@ -1,0 +1,185 @@
+﻿@model IEnumerable<Point_Of_Sale_Mvc.Models.Notification>
+
+@{
+    ViewBag.Title = "Home";
+}
+
+<style>
+    .btn-transparent {
+        transition: .2s;
+        width: 100%;
+    }
+
+        .btn-dark:hover, .btn-transparent:hover {
+            transform: scale(1.15);
+        }
+
+    .grayscale {
+        filter: grayscale(100%);
+        transition: filter 0.2s ease;
+    }
+
+    .btn-transparent:hover .grayscale {
+        filter: grayscale(0%);
+    }
+
+
+</style>
+
+
+<h3 class="font-weight-bold">Analytical Dashboard</h3>
+<br />
+<div class="row">
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Menu Items</span>
+                <div><i class="fa fa-tags fa-2x text-primary"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">@ViewBag.Items</h3>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Completed Order(s)</span>
+                <div><i class="fa fa-shopping-cart fa-2x text-warning"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">@ViewBag.Sales</h3>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Sales Revenue</span>
+                <div><i class="fas fa-coins fa-2x text-success"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">$ @ViewBag.revenue.00</h3>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Running Order(s)</span>
+                <div><i class="fas fa-clock fa-fade fa-2x text-danger"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">@ViewBag.runningOrders</h3>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Due Amount</span>
+                <div><i class="fas fa-hand-holding-dollar fa-fade fa-2x text-success"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">$ @ViewBag.revenueToRcv.00</h3>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="card p-3 mb-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="h4 stretched-link">Total Users</span>
+                <div><i class="fa fa-users fa-2x text-info"></i></div>
+            </div>
+            <h3 class="font-weight-bold mt-3">@ViewBag.Users</h3>
+        </div>
+    </div>
+</div>
+
+<hr />
+
+<h3 class="font-weight-bold"> Menu Options</h3>
+<div class="card mt-3 p-3">
+    <div class="row">
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Categories/CategoriesList">
+                <img src="~/Img/icons8-categories-72.png" class="mx-auto" />
+                <div class="text-center mt-2">Categories</div>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Items/ItemList">
+                <img src="~/Img/icons8-food-72.png" class="mx-auto" />
+                <div class="mt-2 text-center">Menu Items</div>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Orders/OrderList">
+                <img src="~/Img/icons8-waiter-72.png" class="mx-auto" />
+                <div class="mt-2 text-center">Orders</div>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Orders/POS">
+                <img src="~/Img/icons8-pos-72.png" class="mx-auto" />
+                <div class="mt-2 text-center">New Order</div>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Tables/ManageTables">
+                <img src="~/Img/icons8-table-72.png" class="mx-auto" />
+                <div class="mt-2 text-center">Manage Tables</div>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-transparent btn-block" href="/Users/ManageUsers">
+                <img src="~/Img/icons8-user-account-72.png" class="mx-auto" />
+                <div class="mt-2 text-center">Manage Users</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+@foreach (var item in Model)
+{
+    var speed = item.Speed + "s";
+    var fontSize = item.FontSize + "px";
+
+    <div class="card news-ticker fixed-bottom bg-gradient">
+        <div class="news-headline">
+            @item.Notification1
+        </div>
+    </div>
+
+    <style>
+        .news-ticker {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            border-radius: 0px;
+        }
+
+        .news-headline {
+            display: inline-block;
+            padding: 5px;
+            animation: scroll @speed linear infinite;
+            font-family: @item.FontFamily;
+            font-size: @fontSize;
+        }
+
+            .news-headline:hover {
+                animation-play-state: paused;
+            }
+
+        @@keyframes scroll {
+            0% {
+                transform: translateX(100%);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+}
+
+
+
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]");
+    </script>
+}

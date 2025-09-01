@@ -1,0 +1,100 @@
+﻿@model Point_Of_Sale_Mvc.Models.Notification
+
+@{
+    ViewBag.Title = "Update Notification";
+}
+
+<h3 class="font-weight-bold">Update Notification</h3>
+<br />
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="">
+        <div class="card">
+
+            @Html.HiddenFor(model => model.NotificationID)
+
+            <div class="card-body mt-3">
+                <div class="row">
+                    <div class="col-md-3 text-right">
+                        <b>Notification:</b>
+                    </div>
+                    <div class="col-md-6">
+                        <textarea class="form-control form-control-sm" name="Notification1" rows="4" autofocus>@Model.Notification1</textarea>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-3 text-right mt-1">
+                        <b>Font Family:</b>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="font-select" class="form-select form-select-sm" name="FontFamily" onchange="updateFontSample()">
+                            <option value="" class="alert alert-primary font-weight-bold">Default Font</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Calibri">Calibri</option>
+                            <option value="Cambria">Cambria</option>
+                            <option value="Consolas">Consolas</option>
+                            <option value="Dubai">Dubai</option>
+                            <option value="Poppins">Poppins</option>
+                            <option value="Ebrima">Ebrima</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Inter">Inter</option>
+                            <option value="Helvetica">Helvetica</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Tahoma">Tahoma</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mt-2">
+                        <h4 id="font-sample" class="font-sample text-danger">"The quick brown fox jumps over the lazy dog."</h4>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-3 text-right mt-1">
+                        <b>Font Color:</b>
+                    </div>
+                    <div class="col-md-1">
+                        <input type="color" class="form-control form-control-sm" value="@Model.FontColor" name="FontColor" />
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-3 text-right mt-1">
+                        <b>Font Size:</b>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" min="12" max="200" class="form-control form-control-sm" value="@Model.FontSize" name="FontSize" placeholder="in Pixels" />
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-3 text-right mt-1">
+                        <b>Speed (in seconds):</b>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" min="1" max="50" class="form-control form-control-sm" value="@Model.Speed" name="Speed" placeholder="in Seconds" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer mt-5 text-right">
+                <a class="btn btn-secondary bg-gradient" href="/Notifications/ManageNotification"><i class="fa fa-arrow-left fa-fw"></i> Go Back</a>
+                <button class="btn btn-success bg-gradient" type="submit"><i class="fa fa-check-circle fa-fw"></i> Update </button>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+
+<script>
+    function updateFontSample() {
+        var select = document.getElementById('font-select');
+        var fontSample = document.getElementById('font-sample');
+        fontSample.style.fontFamily = select.value;
+    }
+</script>

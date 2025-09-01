@@ -1,0 +1,84 @@
+﻿
+body.dark-mode ::-webkit-scrollbar {
+    width: 12px;
+}
+
+body.dark-mode ::-webkit-scrollbar-track {
+    background: #222222;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+    background: #404040;
+    border-radius: 6px;
+}
+
+    body.dark-mode ::-webkit-scrollbar-thumb:hover {
+        background: #555555;
+    }
+
+
+body.dark-mode {
+    background-color: #222222;
+    color: white;
+    h1, h2, h3, h4, h5, h6, label, p, span, small, div, tr
+{
+    color: white;
+}
+
+/*.btn-light {
+            background-color: #222222;
+            color: white;
+            border: none
+        }*/
+
+table, thead, tbody, tr, td, th {
+    border-color: black;
+    color: white;
+}
+
+.img-thumbnail {
+    background-color: #222222;
+    border: #222222
+}
+
+.form-control, .form-select, .input-group-text {
+    background-color: #222222;
+    color: white;
+    border-color: #404040;
+}
+
+.card {
+    background-color: #424345;
+    color: white;
+}
+
+/*.card-header, .card-footer {
+    background-color: #3a3b3d;
+    color: white;
+}*/
+
+.cart-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #555555;
+    color: white;
+    border-bottom: #222222;
+}
+
+.modal-content, #printableContent {
+    background-color: #404040;
+}
+
+.swal2-popup {
+    background-color: #404040;
+    color: #ffffff;
+}
+
+.swal2-title {
+    color: #ffffff;
+}
+
+.swal2-content {
+    color: #ffffff;
+}

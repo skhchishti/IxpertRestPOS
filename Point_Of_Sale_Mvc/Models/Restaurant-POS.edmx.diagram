@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="283fa059d7a347f286e3cb133548d376" Name="Diagram1">
+        <EntityTypeShape EntityType="POSModel.Item" Width="1.5" PointX="3" PointY="2.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Order_Detail" Width="1.5" PointX="5.25" PointY="3.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Order_Master" Width="1.5" PointX="3" PointY="8.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Stock" Width="1.5" PointX="8.25" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Supplier" Width="1.5" PointX="6" PointY="9" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Category_wise_Items_View" Width="1.5" PointX="10.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Items_Stock_View" Width="1.5" PointX="12.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="POSModel.Orders_View" Width="1.5" PointX="12.75" PointY="4.75" IsExpanded="true" />
+        <AssociationConnector Association="POSModel.FK_Stock_Items" ManuallyRouted="false" />
+        <AssociationConnector Association="POSModel.FK_Transaction_Detail_Items" ManuallyRouted="false" />
+        <AssociationConnector Association="POSModel.FK_Transaction_Detail_Transaction_Master" ManuallyRouted="false" />
+        <AssociationConnector Association="POSModel.FK_Stock_Suppliers" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="POSModel.Notification" Width="1.5" PointX="8.375" PointY="12.75" />
+        <EntityTypeShape EntityType="POSModel.User" Width="1.5" PointX="10.375" PointY="12.75" />
+        <EntityTypeShape EntityType="POSModel.Category" Width="1.5" PointX="0.75" PointY="3.375" />
+        <AssociationConnector Association="POSModel.FK_Items_Categories" />
+        <EntityTypeShape EntityType="POSModel.Table" Width="1.5" PointX="12.375" PointY="12.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

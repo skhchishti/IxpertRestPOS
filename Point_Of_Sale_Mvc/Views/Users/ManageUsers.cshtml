@@ -1,0 +1,122 @@
+﻿@model Point_Of_Sale_Mvc.Models.User
+
+@{
+    ViewBag.Title = "List of Users";
+}
+
+<h3 class="font-weight-bold"> Users Management</h3>
+<p>Note: Logged in users could not be modified / deleted.</p>
+<hr />
+<button type="button" class="btn btn-primary bg-gradient  mt-3" data-toggle="modal" data-target="#exampleModal">
+    <i class="fa fa-user-plus"></i> Add User
+</button>
+
+
+<!-- Modal-->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    @using (Html.BeginForm("Register", "Users", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title font-weight-bold" id="exampleModalLabel">Add New User</h3>
+                </div>
+                <div class="modal-body my-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold"> First Name</label>
+                            <input type="text" class="form-control" name="FirstName" placeholder="" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold"> Last Name</label>
+                            <input type="text" class="form-control" name="LastName" placeholder="" />
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold"> Email</label>
+                            <input type="text" class="form-control" name="Email" placeholder="" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold">Assign Role</label>
+                            <select class="form-select" name="Role">
+                                <option value="Admin">Admin</option>
+                                <option value="Cashier">Cashier</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold"> Username</label>
+                            <input type="text" class="form-control" name="Username" placeholder="" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label font-weight-bold"> Password</label>
+                            <input type="password" class="form-control" name="Password" id="Password" placeholder="" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer mt-5">
+                    <button type="button" class="btn btn-danger bg-gradient text-left" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary bg-gradient ">Create</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+<div class="mt-5">
+
+    @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.User>()
+                                .Name("UserGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.Username).Title("Username");
+                                    columns.Bound(c => c.Email).Title("Email");
+                                    columns.Bound(c => c.Password).Title("Password");
+                                    columns.Bound(c => c.Role).Title("Role");
+                                    columns.Bound(c => c.UserID).Title("").ClientTemplate("<a href='/Users/EditUser?id=#=UserID#' class='btn btn-secondary bg-gradient btn-sm'><i class='fa fa-edit'></i>&nbsp;Edit</a> <a href='/Users/DeleteUser?id=#=UserID#' class='btn btn-danger bg-gradient btn-sm'><i class='fa fa-trash'></i>&nbsp;Delete</a>");
+                                })
+                                .HtmlAttributes(new { style = "height:600px; font-size:14px" })
+                                .Scrollable()
+                                .Selectable()
+                                .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                                .Sortable()
+                                .Reorderable(reorder => reorder.Columns(true))
+                                .Navigatable()
+                                .ColumnMenu()
+                                .Pageable(pageable => pageable
+                                    .Refresh(true)
+                                    .PageSizes(true)
+                                    .ButtonCount(10))
+                                    .NoRecords("No Data to Display")
+                                .DataSource(dataSource => dataSource
+                                    .Ajax()
+                                    .Read(read => read.Action("Users_Read", "Get"))
+                                    .PageSize(20))
+            @*.ToolBar(toolbar =>
+                {
+                    toolbar.Template(@<text>
+                      <button class="btn btn-danger bg-gradient btn-sm" style="float:right" id="deleteSelected"><i class="fa fa-trash"></i> Delete Selected Record(s)</button>
+                  </text>);
+                  })*@
+    )
+</div>
+
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.success("@TempData["Error"]");
+    </script>
+}

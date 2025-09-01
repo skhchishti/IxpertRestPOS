@@ -1,0 +1,270 @@
+﻿@model IEnumerable<Point_Of_Sale_Mvc.Models.Stock>
+
+@{
+    ViewBag.Title = "Stock Inventory";
+}
+
+<h3 class="font-weight-bold">Stock Inventory</h3>
+<br />
+
+<div class="card p-3">
+    <div class="row">
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Select Supplier</label>
+            @Html.DropDownList("SupplierID", null, htmlAttributes: new { @class = "form-select" })
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Select Item</label>
+            @Html.DropDownList("ItemID", null, htmlAttributes: new { @class = "form-select" })
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Stock Quantity</label>
+            <input type="number" class="form-control" id="stockQuantity" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Purchase Date</label>
+            <input type="date" class="form-control" id="purchaseDate" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Purchased By</label>
+            <input type="text" class="form-control" placeholder="Purchaser Name" id="purchasedBy" required />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label fw-bold" style="visibility:hidden"> Description</label>
+            <button class="btn btn-primary bg-gradient " id="addBtn"><i class="fa fa-arrow-down"></i> Add</button>
+        </div>
+    </div>
+
+    <!-- Table for Added Items-->
+    <table class="table table-bordered table-sm mt-5 text-center" id="addedItemsTable" style="font-size:14px">
+        <thead>
+            <tr>
+                <th>Sr #</th>
+                <th>Supplier</th>
+                <th>Item</th>
+                <th>Stock Quantity</th>
+                <th>Purchase Date</th>
+                <th>Purchased By</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <br />
+    <div class="text-right">
+        <button id="saveAll" class="btn btn-success bg-gradient"><i class="fa fa-save"></i> Save All</button>
+    </div>
+</div>
+
+
+<div class="card p-3 mt-5">
+    @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.Items_Stock_View>()
+                          .Name("grid")
+                          .Columns(columns =>
+                          {
+                              columns.Bound(c => c.CategoryName).Width(30).Title("Category").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.ItemName).Width(30).Title("Item").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.UnitPrice).Width(30).Title("Item Price").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.StockQuantity).Width(30).Title("Stock Quantity").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.SupplierName).Width(30).Title("Supplier").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.PurchaseDate).Width(30).Title("Purchase Date").Format("{0: dd-MMM-yyyy}").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.PurchasedBy).Width(30).Title("Purchased By").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                              columns.Bound(c => c.StockID).Width(20).Title("Action").ClientTemplate("<a href='/Stocks/DeleteStock?id=#=StockID#' class='k-button'><i class='fa fa-trash'></i>&nbsp;Delete</a>").HeaderHtmlAttributes(new { style = "font-weight:bold; font-size:15px" }).Filterable(false).Sortable(false);
+                          })
+                          .HtmlAttributes(new { style = "height:400px; font-size:14px" })
+                          .Scrollable()
+                          .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                          .Sortable()
+                          .Reorderable(reorder => reorder.Columns(true))
+                          .Navigatable()
+                          .ColumnMenu()
+                          .Selectable()
+                          .Pageable(pageable => pageable
+                              .Refresh(true)
+                              .PageSizes(true)
+                              .ButtonCount(10))
+                          .DataSource(dataSource => dataSource
+                              .Ajax()
+                              .Read(read => read.Action("Stocks_Read", "Get"))
+                              .PageSize(20))
+    )
+
+</div>
+
+
+
+
+<!-- DataTable JS-->
+<script>
+    $(document).ready(function () {
+        $('#example').DataTable({
+            "pageLength": 5,
+            "lengthMenu": [5, 10, 25, 50, 100],
+            "language": {
+                "lengthMenu": "Show _MENU_ entries",
+                "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                "infoEmpty": "Showing 0 to 0 of 0 entries",
+                "infoFiltered": "(filtered from _MAX_ total entries)",
+                "search": "Search:"
+            }
+        });
+    });
+</script>
+
+
+
+
+<script>
+    $(document).ready(function () {
+        var addedItems = [];
+        var serialNumber = 1;
+
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0'); // January is 0!
+        var yyyy = today.getFullYear();
+        var defaultDate = yyyy + '-' + mm + '-' + dd;
+        $("#purchaseDate").val(defaultDate);
+
+        // Add Button Click Event
+        $("#addBtn").click(function () {
+            var itemID = $("#ItemID").val();
+            var itemName = $("#ItemID option:selected").text();
+            var supplierID = $("#SupplierID").val();
+            var supplierName = $("#SupplierID option:selected").text();
+            var stockQuantity = $("#stockQuantity").val();
+            var purchaseDate = $("#purchaseDate").val();
+            var purchasedBy = $("#purchasedBy").val();
+
+            if (!stockQuantity.trim()) {
+                $("#stockQuantity").focus();
+                alertify.error("Stock Quantity cannot be empty.");
+                return;
+            }
+
+            if (stockQuantity < 5) {
+                $("#stockQuantity").focus();
+                swal.fire({
+                    icon: "warning",
+                    title: "Invalid Quantity",
+                    text: "Stock Quantity should not be less than 5."
+                })
+                return;
+            }
+
+            if (!isItemNameDuplicate(itemName)) {
+                var newItem = {
+                    SerialNo: serialNumber++,
+                    ItemID: itemID,
+                    ItemName: itemName,
+                    SupplierID: supplierID,
+                    SupplierName: supplierName,
+                    StockQuantity: stockQuantity,
+                    PurchaseDate: purchaseDate,
+                    PurchasedBy: purchasedBy
+                };
+                $("#stockQuantity").val('').focus();
+                addedItems.push(newItem);
+                refreshAddedItemsTable();
+            } else {
+                swal.fire({
+                    title: "Error",
+                    text: "Item already exists in the list.",
+                    icon: "warning"
+                })
+            }
+        });
+
+        // Save All Button Click Event
+        $("#saveAll").click(function () {
+            // Check if addedItems array is empty
+            if (addedItems.length === 0) {
+                swal.fire({
+                    title: 'No records to save.',
+                    icon: 'warning'
+                })
+                return;
+            }
+
+            // AJAX call to submit addedItems to the server
+            $.ajax({
+                url: '/Stocks/SaveAllItems',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(addedItems),
+                success: function (response) {
+                    alert('Record(s) saved successfully.');
+                    location.reload();
+                },
+                error: function () {
+                    alertify.success('Error occured while saving.')
+                }
+            });
+        });
+
+
+        // Function to refresh the added items table
+        function refreshAddedItemsTable() {
+            $("#addedItemsTable tbody").empty();
+            addedItems.forEach(function (item, index) {
+                item.SerialNo = index + 1; // Update serial number based on index
+                $("#addedItemsTable tbody").append(
+                    '<tr>' +
+                    '<td>' + item.SerialNo + '</td>' +
+                    '<td>' + item.SupplierName + '</td>' +
+                    '<td>' + item.ItemName + '</td>' +
+                    '<td>' + item.StockQuantity + '</td>' +
+                    '<td>' + item.PurchaseDate + '</td>' +
+                    '<td>' + item.PurchasedBy + '</td>' +
+                    '<td><button class="btn btn-danger btn-sm remove-row" data-serial="' + item.SerialNo + '"><i class="fa fa-times"></i></button></td>' +
+                    '</tr>'
+                );
+            });
+        }
+
+        // Function to check if item name already exists in addedItems
+        function isItemNameDuplicate(name) {
+            return addedItems.some(function (item) {
+                return item.ItemName === name;
+            });
+        }
+
+        // Remove Row Button Click Event
+        $("#addedItemsTable").on("click", ".remove-row", function () {
+            var serialNoToRemove = $(this).data("serial");
+            addedItems = addedItems.filter(function (item) {
+                return item.SerialNo !== serialNoToRemove;
+            });
+            refreshAddedItemsTable();
+        });
+    });
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.success("@TempData["Error"]");
+    </script>
+}

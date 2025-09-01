@@ -1,0 +1,106 @@
+﻿@model Point_Of_Sale_Mvc.Models.User
+@{
+    ViewBag.Title = "Edit User";
+}
+
+<p class="font-weight-bold" style="font-size:22px">Edit User</p>
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+
+        @Html.HiddenFor(model => model.UserID)
+
+        @*<div class="row">
+            <div class="col-md-1 mt-2">
+                <b>First Name</b>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="FirstName" value="@Model.FirstName" autofocus />
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-1 mt-2">
+                <b>Last Name</b>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="LastName" value="@Model.LastName" />
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-1 mt-2">
+                <b>Email</b>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="Email" value="@Model.Email" />
+            </div>
+        </div>*@
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mt-2 text-right">
+                    <b>Username</b>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="Username" value="@Model.Username" autofocus />
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-3 mt-2 text-right">
+                    <b>Password</b>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="Password" value="@Model.Password" />
+                </div>
+            </div>
+        </div>
+
+
+        @*<div class="row mt-5">
+            <div class="col-md-1 mt-2">
+                <span>Role</span>
+            </div>
+            <div class="col-md-4">
+                <select class="form-control form-control-lg h-100" name="Role">
+                    <option class="alert alert-success" disabled>- Select Role-</option>
+                    <option value="Admin" @(Model.Role == "Admin" ? "selected" : "")>Admin</option>
+                    <option value="Cashier" @(Model.Role == "Cashier" ? "selected" : "")>Cashier</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-md-1 mt-2">
+                <b>Status</b>
+            </div>
+            <div class="col-md-4 mt-2">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Active" id="inlineRadio1" value="1" @(Model.Active == 1 ? "checked" : "")>
+                    <label class="form-check-label text-success" for="inlineRadio1"><i class="fa fa-check"></i> Active</label>
+                </div>
+                &nbsp;
+                &nbsp;
+                &nbsp;
+                &nbsp;
+                &nbsp;
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="Active" id="inlineRadio2" value="0" @(Model.Active == 0 ? "checked" : "")>
+                    <label class="form-check-label text-danger" for="inlineRadio2"><i class="fa fa-times"></i> Non-Active</label>
+                </div>
+            </div>
+        </div>*@
+        <br />
+
+        <div class="card-footer mt-5">
+            <a class="btn btn-secondary bg-gradient" href="/Users/ManageUsers"><i class="fa fa-arrow-left"></i> Go Back</a>
+            <button type="submit" class="btn btn-success bg-gradient"><i class="fa fa-save"></i> Save Changes</button>
+        </div>
+
+    </div>
+}

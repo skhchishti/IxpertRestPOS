@@ -1,0 +1,189 @@
+﻿@model Point_Of_Sale_Mvc.Models.Item
+
+@{
+    ViewBag.Title = "Edit Item";
+}
+
+<h3 class="font-weight-bold">Edit Menu Item</h3>
+<br />
+
+@using (Html.BeginForm("EditItem", "Items", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        @Html.HiddenFor(model => model.ItemID)
+
+        <div class="card-body row mt-5">
+            <!-- Left side: Form fields -->
+            <div class="col-md-8">
+                <!-- Row 1: Item Name -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Item Name</label>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control form-control-sm" name="ItemName" value="@Model.ItemName" autofocus />
+                    </div>
+                </div>
+
+                <!-- Row 2: Category -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Category</label>
+                    <div class="col-md-4">
+                        @Html.DropDownList("CategoryID", null, htmlAttributes: new { @class = "form-select form-select-sm w-100" })
+                    </div>
+                </div>
+
+                <!-- Row 3: Description -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Description</label>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control form-control-sm" name="Description" value="@Model.Description" />
+                    </div>
+                </div>
+
+                <!-- Row 4: Size -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Size</label>
+                    <div class="col-md-4">
+                        <select class="form-select form-select-sm w-100" name="Size">
+                            <option value="">Select Size</option>
+                            <option value="S" @(Model.Size == "S" ? "selected" : "")>S</option>
+                            <option value="M" @(Model.Size == "M" ? "selected" : "")>M</option>
+                            <option value="L" @(Model.Size == "L" ? "selected" : "")>L</option>
+                            <option value="XL" @(Model.Size == "XL" ? "selected" : "")>XL</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Row 6: Unit Price -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Unit Price</label>
+                    <div class="col-md-4">
+                        <input type="number" placeholder="$" class="form-control form-control-sm" min="0.01" step="0.01" name="UnitPrice" id="unitPrice" value="@Model.UnitPrice" required />
+
+                    </div>
+                </div>
+
+                <!-- Row 7: Stock Quantity -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Stock Quantity</label>
+                    <div class="col-md-4">
+                        <input type="number" min="1" class="form-control form-control-sm" name="StockQuantity" value="@Model.StockQuantity" />
+                    </div>
+                </div>
+
+                <!-- Row 5: Is Active -->
+                <div class="form-group row mb-2">
+                    <label class="col-md-4 col-form-label text-right font-weight-bold">Is Active</label>
+                    <div class="col-md-4 mt-2">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" value="1" @(Model.IsActive.GetValueOrDefault() ? "checked" : "")>
+                            <label class="form-check-label" for="IsActive">Active</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right side: Image -->
+            <div class="col-md-2 text-center">
+                <img src="/Items/GetImage?id=@Model.ItemID" id="ImgPreview" class="img-thumbnail mb-3" style="width: 150px; height: 150px;" />
+                <br />
+                <label for="ImageFile" class="btn bg-gradient btn-dark btn-sm mt-2">
+                    <i class="fa fa-upload"></i> Update Image
+                </label>
+                <input name="ImageFile" id="ImageFile" accept="image/jpeg, image/png, image/jpg" class="form-control form-control-sm" type="file" hidden>
+            </div>
+        </div>
+
+
+        <br />
+
+        <div class="card-footer mt-5">
+            <a class="btn btn-secondary bg-gradient btn-sm" href="/Items/ItemList"><i class="fa fa-arrow-left"></i> Go Back</a>
+            <button type="submit" class="btn btn-primary bg-gradient btn-sm"><i class="fa fa-save"></i> Update</button>
+        </div>
+    </div>
+}
+
+
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+
+<script src="~/Scripts/jquery-3.5.1.js"></script>
+
+<script>
+
+
+    //************************* Image Size Configuration ***************************
+    $('#ImageFile').change(function () {
+        var fileUpload = $("#ImageFile")[0];
+        var regex = new RegExp("([a-zA-Z0-9\s_\\.\-:])+(.jpg|.png|.gif)$");
+        if (regex.test(fileUpload.value.toLowerCase())) {
+            if (typeof (fileUpload.files) != "undefined") {
+                var reader = new FileReader();
+                reader.readAsDataURL(fileUpload.files[0]);
+                reader.onload = function (e) {
+
+                    var image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function () {
+                        var height = this.height;
+                        var width = this.width;
+                        if (height > 1000 || width > 1000) {
+                            $('#ImageFile').val('');
+                            alertify.error("Height and Width must not exceed 1000 x 1000.");
+                            return false;
+                        }
+                        alertify.success("Uploaded image is Valid");
+                        return true;
+                    };
+                }
+            } else {
+                $('#ImageFile').val('');
+                alertify.error("This browser does not support HTML5.");
+                return false;
+            }
+        } else {
+            $('#ImageFile').val('');
+            alertify.error("Please select a valid Image file.");
+            return false;
+        }
+    });
+
+
+
+
+
+    //************************* Preview Image on Upload ***************************
+    $(document).ready(function () {
+        $('#ImageFile').change(function () {
+            var file = this.files[0];
+
+            if (file.type.indexOf('image') !== -1) {
+                var reader = new FileReader();
+
+                reader.onload = function (e) {
+                    $('#ImgPreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(file);
+            } else {
+                alertify.error('Please select an image file');
+            }
+        });
+
+        $('#ClearButton').click(function () {
+            $('#item').focus();
+            $('#ImgPreview').attr('src', '/Img/up.jpg');
+            $('#ImageFile').val('');
+            return confirm('Are you sure you want to reset the form?');
+        });
+    });
+</script>

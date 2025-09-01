@@ -1,0 +1,141 @@
+﻿@model Point_Of_Sale_Mvc.Models.Order_Master
+
+@{
+    Layout = null;
+}
+
+<head>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <title>Print Invoice</title>
+    <link rel="icon" href="~/Img/favicon.ico" />
+    <style>
+        .page-break {
+            page-break-before: always;
+        }
+
+        .border {
+            border-style: dashed;
+        }
+    </style>
+</head>
+
+<body style="font-size:18px;font-family:Ebrima;margin:5px">
+    <div class="text-center" style="width:105mm">
+        <h1 class="font-weight-bold">Restaurant Logo</h1>
+        <div class="border border-dark mt-3">
+            <h3 class="font-weight-bold">Customer Invoice</h3>
+        </div>
+    </div>
+    <div class="py-3" style="width:105mm">
+        <h4 class="text-center">Order # @Model.OrderID</h4><br />
+
+        <span class="">Order Date: </span><span class="float-right">@Model.OrderDate</span><br />
+        <span class="">Customer: </span><span class="float-right">@Model.CustomerName</span><br />
+        <span class="">Order Type: </span><span class="float-right">@Model.OrderType</span><br />
+        <span class="">Table No: </span><span class="float-right">@Model.TableNo</span><br />
+    </div>
+
+    <div class="py-3" style="width:105mm;font-size:18px">
+        <table class="table table-bordered table-sm text-center">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Order_Detail)
+                {
+                    <tr>
+                        <td>@order.Item.ItemName</td>
+                        <td>@order.UnitPrice</td>
+                        <td>@order.Quantity</td>
+                        <td>@order.TotalPrice</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="" style="width:105mm">
+        <span class="">Subtotal: </span><span class="float-right">$ @Model.SubTotal.00</span><br />
+        <span class="">Tax (@Model.Tax%): </span><span class="float-right">$ @Model.Tax_Amount.00</span><br />
+        <span class="">Discount (@Model.Discount%): </span><span class="float-right">$ @Model.Disc_Amount.00</span><br />
+        <b class="">Invoice Total: </b><b class="float-right">$ @Model.InvoiceTotal.00</b><hr />
+        <span class="">Cash Received: </span><span class="float-right">$ @Model.Cash_Tendered.00</span><br />
+        <span class="">Change: </span><span class="float-right">$ @Model.Cash_Change.00</span><hr />
+    </div>
+    <div class="text-center" style="width:105mm">
+        <p>Thank you for your visit!</p>
+        <img src="~/Img/paid-rectangle-stamp-1.png" style="width:67mm" />
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- KITCHEN SLIP ATTACHED -->
+    @if (Model.OrderType == "Take Away")
+    {
+        <div class="page-break"></div>
+
+        <div id="nextPage" class="mt-1">
+            <div class="text-center" style="width:105mm">
+                <h2 class="font-weight-bold border border-dark">Kitchen Slip</h2><br />
+                <h4 class="">Order # @Model.OrderID</h4><br />
+                <span class="">Operator: @Model.CreatedBy</span>
+                <p class="">Printed On: @DateTime.Now</p>
+            </div>
+            <hr />
+            <div class="py-3" style="width:105mm">
+                <span class="">Customer: </span><span class="float-right">@Model.CustomerName</span><br />
+                <span class="">Order Type: </span><span class="float-right">@Model.OrderType</span><br />
+                <span class="">Table No: </span><span class="float-right">@Model.TableNo</span><br />
+            </div>
+            <div class="py-3" style="width:105mm;font-size:16px">
+                <table class="table table-bordered table-sm text-center">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.Order_Detail)
+                        {
+                            <tr>
+                                <td>@order.Item.ItemName</td>
+                                <td>@order.UnitPrice</td>
+                                <td>@order.Quantity</td>
+                                <td>@order.TotalPrice</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    }
+</body>
+
+<script>
+    window.print();
+
+    window.onafterprint = function () {
+        window.location.href = "/Orders/OrderList";
+    };
+</script>

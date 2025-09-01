@@ -1,0 +1,48 @@
+﻿@model Point_Of_Sale_Mvc.Models.Category
+
+@{
+    ViewBag.Title = "Delete Category";
+}
+<h3 class="font-weight-bold">Delete Category</h3>
+<p>Are you sure you want to delete this? This cannot be reversed.</p>
+<br />
+
+<div class="">
+    <div class="card">
+
+        <table class="container w-50 table table-bordered text-dark mt-5">
+            <tr>
+                <th>Category ID</th>
+                <td>@Model.CategoryID</td>
+            </tr>
+            <tr>
+                <th>Category Name</th>
+                <td>
+                    @Model.CategoryName
+                </td>
+            </tr>
+        </table>
+        <br />
+
+        <div class="card-footer mt-5 text-center">
+            @using (Html.BeginForm())
+            {
+
+                if (ViewBag.Binded == null)
+                {
+                    <div class="">
+                        <button type="submit" class="btn btn-danger bg-gradient btn-sm  mb-3"><i class="fa fa-trash"></i> Delete</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-danger">
+                        <p class="badge badge-danger" style="font-size:14px"><i class="fa fa-exclamation-triangle"></i> @ViewBag.Binded</p>
+                    </div>
+                }
+                <a class="btn btn-secondary bg-gradient btn-sm" href="/Categories/CategoriesList"><i class="fa fa-arrow-left"></i> Go Back</a>
+            }
+        </div>
+    </div>
+</div>
+

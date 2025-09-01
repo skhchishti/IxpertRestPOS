@@ -1,0 +1,1355 @@
+﻿@*@model Point_Of_Sale_Mvc.Models.Order_Master*@
+
+@using System.Linq
+@using System.Globalization
+
+
+@{
+    ViewBag.Title = "Existing Order";
+    Layout = null;
+    var orderDetailsList = (Model.Order_Detail as IEnumerable<Point_Of_Sale_Mvc.Models.Order_Detail>)?.ToList() ?? new List<Point_Of_Sale_Mvc.Models.Order_Detail>();
+}
+
+<head>
+    <title>@ViewBag.Title</title>
+    <link rel="icon" href="~/Img/favicon.ico" />
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <link href="~/DashUI/theme.css" rel="stylesheet" />
+    <link href="~/Content/DarkMode.css" rel="stylesheet" />
+    <link href="~/FontAwesome/FontAwesomePro.min.css" rel="stylesheet" />
+
+    <link href="~/Content/alertify/alertify.css" rel="stylesheet" />
+    <link href="~/Content/alertify/themes/default.css" rel="stylesheet" />
+    <script src="~/Content/alertify/alertify.js"></script>
+
+    <link href="~/Swal/sweetalert2.css" rel="stylesheet" />
+    <script src="~/Swal/sweetalert2.js"></script>
+    <script src="~/Scripts/chart.js"></script>
+
+    <script src="~/Scripts/jquery-3.5.1.js"></script>
+    <link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.common.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.silver.min.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/kendo.all.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/kendo.aspnetmvc.min.js")"></script>
+    <style>
+
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: "Inter", sans-serif;
+            font-size: 14px;
+        }
+
+
+        .bg-custom {
+            background-image: linear-gradient(to right, #2b6a86, #504587)
+        }
+
+        @@media all and (min-width: 992px) {
+            .navbar .nav-item .dropdown-menu {
+                display: none;
+            }
+
+            .navbar .nav-item:hover .nav-link {
+            }
+
+            .navbar .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .navbar .nav-item .dropdown-menu {
+                margin-top: 0;
+            }
+        }
+
+        .blinking {
+            animation: blinkingText 2s infinite;
+        }
+
+        @@keyframes blinkingText {
+            0% {
+                color: red;
+            }
+
+            49% {
+                color: red;
+            }
+
+            50% {
+                color: dodgerblue;
+            }
+
+            100% {
+                color: dodgerblue;
+            }
+        }
+
+        .nav-link {
+            transition: 0.2s;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+            .nav-link:hover {
+                background-color: rgba(0, 0, 0, 0.20);
+            }
+
+        table {
+            font-size: 14px;
+        }
+
+
+        /*body.dark-mode {
+            background-image: url(../../Img/Dark-color-desktop-backgrounds.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }*/
+    </style>
+</head>
+
+<style>
+    .cart-table-scroll {
+        overflow-y: auto;
+    }
+
+        .cart-table-scroll thead th {
+            top: 0;
+            z-index: 2;
+            background-color: lightgray;
+            color: black;
+        }
+</style>
+
+<body class="container-fluid mt-1">
+    <div class="">
+        @using (Html.BeginForm("EditPOS", "Orders", FormMethod.Post, new { id = "form" }))
+        {
+
+            <!-- Master Data Entry-->
+            <center><span class="badge badge-info mb-1" style="font-size:14px"><i class="fa fa-clock fa-fw fa-fade"></i> Running Order</span></center>
+            <div class="row">
+                <div class="col-md-11">
+                    <div class="card p-3">
+                        <div class="row">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <span class="form-label fw-bold">Order No.</span>
+                                <input type="text" name="OrderID" class="form-control form-control-sm text-danger font-weight-bold" id="orderID" value="@Model.OrderID" readonly />
+                            </div>
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <span class="form-label fw-bold"> Order Type</span>
+                                <input type="text" class="form-control form-control-sm" name="OrderType" id="orderType" value="@Model.OrderType" readonly />
+
+                            </div>
+
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6" id="tableSelect">
+                                <span class="form-label fw-bold"> Table No.</span>
+                                <input type="text" class="form-control form-control-sm" name="TableNo" id="tableNo" value="@Model.TableNo" readonly />
+                            </div>
+
+
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <span class="form-label fw-bold"> Customer Name</span>
+                                <input type="text" id="CustomerName" name="CustomerName" class="form-control form-control-sm" value="@Model.CustomerName" />
+
+                            </div>
+
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <span class="form-label fw-bold"> Order Date</span>
+                                <input type="date" id="orderDate" name="OrderDate" class="form-control form-control-sm" value="@Model.OrderDate.ToString("yyyy-MM-dd")" />
+                            </div>
+
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                                <span class="form-label fw-bold"> Payment Method</span>
+                                <select class="form-select form-select-sm" name="PaymentMethod" id="PaymentMethod">
+                                    <option value="Cash" @(Model.PaymentMethod == "Cash" ? "selected" : "")>Cash</option>
+                                    <option value="UPI" @(Model.PaymentMethod == "Debit Card" ? "selected" : "")>UPI</option>
+                                    <option value="Credit Card" @(Model.PaymentMethod == "Debit Card" ? "selected" : "")>Credit Card</option>
+                                    <option value="Debit Card" @(Model.PaymentMethod == "Debit Card" ? "selected" : "")>Debit Card</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <a class="btn btn-primary btn-block bg-gradient text-white" id="darkModeDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-circle-half-stroke"></i> Theme
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-start" aria-labelledby="darkModeDropdown">
+                        <a class="dropdown-item" href="#" onclick="setDarkMode('light')"><i class="fa fa-sun fa-fw"></i> Light</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#" onclick="setDarkMode('dark')"><i class="fa fa-moon fa-fw"></i> Dark</a>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="row mt-3 gx-2">
+                <div class="col-md-8">
+                    <div class="card h-100">
+
+                        <div class="card-header btn-group justify-content-center" role="group" style="overflow-y: hidden; overflow-x:auto">
+                            <button type="button" class="btn btn-secondary category-button" data-category="all">All Items</button>
+                            @foreach (var category in ViewBag.Category)
+                            {
+                                <button type="button" class="btn btn-secondary category-button" data-category="@category.CategoryID"><small>@category.CategoryName</small></button>
+                            }
+                        </div>
+
+                        <!-- Products -->
+                        <div id="items" style="overflow-y:auto;overflow-x:hidden">
+                            <div class="row m-2 mt-5">
+                                @foreach (var item in ViewBag.Items)
+                                {
+                                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-xs-12 item" data-category="@item.CategoryID">
+                                        <div class="k-button btn-block card-product product mb-3">
+                                            <div class="text-center">
+                                                <div class="mr-auto"><img src="/Items/GetImage?id=@item.ItemID" style="width:60px;height:60px"></div>
+                                                <div class="title h6 mt-2" style="font-size:14px">@item.ItemName</div>
+                                                <div class="text-success small">$ @item.UnitPrice</div>
+                                                <input type="hidden" class="product-id" value="@item.ItemID" />
+                                                <input type="hidden" class="unit-price" value="@item.UnitPrice" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div id="no-items-msg" class="text-center mt-3" style="display: none;">
+                                <h5><i class="fa fa-exclamation-circle"></i> No items found</h5>
+                            </div>
+                        </div>
+
+                        <script>
+                            $(document).ready(function () {
+                                $(".category-button").click(function () {
+                                    var category = $(this).data("category");
+
+                                    if (category === "all") {
+                                        $(".item").show();
+                                        $("#no-items-msg").hide();
+                                    } else {
+                                        $(".item").hide();
+                                        var filteredItems = $(".item[data-category='" + category + "']");
+                                        filteredItems.show();
+                                        $(".category-button").attr("active", "active");
+
+                                        if (filteredItems.length === 0) {
+                                            $("#no-items-msg").show();
+                                        } else {
+                                            $("#no-items-msg").hide();
+                                        }
+                                    }
+                                });
+                            });
+                        </script>
+                    </div>
+                </div>
+
+
+
+                <div class="col-md-4">
+                    <div class="card">
+                        <div id="cart" class="card cart-table-scroll" style="height:400px;">
+                            <table class="table table-bordered table-sm text-dark shopping-cart-wrap" id="productTable">
+                                <thead>
+                                    <tr class="">
+                                        <th>#</th>
+                                        <th width="200">Item</th>
+                                        <th width="150">Qty</th>
+                                        <th width="100">Price</th>
+                                        <th width="100">Amount</th>
+                                        <th width="50"></th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size:12px">
+                                    @for (int i = 0; i < orderDetailsList.Count; i++)
+                                    {
+                                        var product = orderDetailsList[i];
+                                        <tr>
+                                            <td>@(i + 1)</td>
+
+                                            <td>
+                                                @product.Item.ItemName
+                                                <input type="hidden" class="product-id" value="@product.ItemID" />
+                                                <input type="hidden" name="order_Details[@i].ItemID" value="@product.ItemID" />
+                                                <input type="hidden" name="order_Details[@i].ItemName" value="@product.Item.ItemName" />
+                                            </td>
+
+                                            <td>
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <button class="btn btn-secondary btn-sm decrease-qty" type="button">-</button>
+                                                    </div>
+                                                    <input type="number" name="order_Details[@i].Quantity" class="quantity-input form-control form-control-sm form-control form-control-sm-sm" value="@product.Quantity" min="1" readonly />
+                                                    <div class="input-group-append">
+                                                        <button class="btn btn-secondary btn-sm increase-qty" type="button">+</button>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                @(((decimal)product.UnitPrice).ToString("F2"))
+                                                <input type="hidden" name="order_Details[@i].UnitPrice" class="unit-price" value="@product.UnitPrice" />
+                                            </td>
+
+                                            <td>
+                                                @(((decimal)product.TotalPrice).ToString("F2"))
+                                                <input type="hidden" name="order_Details[@i].TotalPrice" value="@product.TotalPrice" />
+                                            </td>
+
+
+
+                                            <td>
+                                                <a class="remove-btn btn btn-danger btn-sm text-white"> <i class="fa fa-times"></i> </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Price Calculations-->
+                    <div class="card p-3 mt-3 text-dark">
+
+                        <div class="row">
+                            <div class="col-md-5">
+                                Sub Total
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <input id="subtotal" name="SubTotal" class="form-control form-control-sm font-weight-bold" value="0.00" readonly hidden />
+                                <div id="subtotalTxt" class=""> 0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-3 mt-1">
+                                Discount %
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" name="Discount" class="form-control form-control-sm form-control form-control-sm-sm" id="discount" value="0" min="0" max="100">
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <input id="discountedPriceVal" name="Disc_Amount" class="form-control form-control-sm text-success font-weight-bold" style="font-size:18px;" value="0.00" readonly hidden />
+                                <div id="discountedPrice" class="text-danger">-$ 0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <small>Tax %</small>
+                                <input id="taxAmount" name="Tax_Amount" value="0.00" readonly hidden />
+                                <input type="number" id="tax" name="Tax" class="form-control form-control-sm form-control form-control-sm-sm" placeholder="Tax" value="0" min="0" max="100" />
+                            </div>
+                            <div class="col-md-4">
+                                <small>Delivery Charges $</small>
+                                <input type="number" id="deliveryCharges" name="DeliveryCharges" class="form-control form-control-sm form-control form-control-sm-sm" value="0" />
+                            </div>
+                            <div class="col-md-4">
+                                <small>Services Charges $</small>
+                                <input type="number" id="serviceCharges" name="ServiceCharges" class="form-control form-control-sm form-control form-control-sm-sm" value="0" />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="row">
+                            <div class="col-md-5 font-weight-bold" style="font-size:24px;">
+                                Total Amount
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <input id="total" name="InvoiceTotal" class="form-control form-control-sm text-success font-weight-bold" style="font-size:18px;" value="0.00" readonly hidden />
+                                <b id="totalTxt" class="font-weight-bold" style="font-size:24px;">$ 0.00</b>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3" id="CashSummary">
+                            <div class="col-md-3 mt-1">Cash Received:</div>
+                            <div class="col-md-3">
+                                <input type="number" name="Cash_Tendered" id="cashTendered" class="form-control form-control-sm form-control form-control-sm-sm" placeholder="$" min="0" />
+                            </div>
+                            <div class="col-md-3 mt-1 text-right">Return:</div>
+                            <div class="col-md-3 text-right">
+                                <input id="cashChange" name="Cash_Change" class="form-control form-control-sm form-control form-control-sm-sm text-right" value="" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Buttons -->
+                <div class="col-md-12">
+                    <div class="card p-3 mt-3">
+                        <div class="row justify-content-center">
+                            <div class="col-md-2">
+                                <a href="/Orders/OrderList" onclick="return confirm('Are you sure you want to exit?')" class="btn btn-danger bg-gradient btn-block"><i class="fa fa-sign-out-alt fa-fw fa-lg"></i> Exit</a>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="#" id="kitchenSlip" class="btn btn-warning bg-gradient btn-block"><i class="fa fa-print fa-fw fa-lg"></i> Kitchen Slip</a>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="#" id="customerBill" class="btn btn-primary bg-gradient btn-block"><i class="fa fa-money-bill fa-fw fa-lg"></i> Customer Bill</a>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="hidden" name="holdOrderButton" value="" id="holdOrderButtonValue">
+                                <button type="button" id="holdOrderBtn" class="btn btn-secondary bg-gradient btn-block">
+                                    <i class="fa fa-clock fa-fw fa-lg"></i> Hold Order
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" id="submitBtn" class="btn btn-success btn-block bg-gradient"><i class="fa fa-check-circle fa-fw fa-lg"></i> Complete Order</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</body>
+
+
+
+<footer class="mt-3">
+    <div class="text-center small">
+        @DateTime.Now.Year - Ixpert-Rest-POS &copy; Developed By: <a href="https://ixpertsolutions.com/" class="font-weight-bold" target="_blank">Ixpert</a>
+    </div>
+</footer>
+
+
+
+
+
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        swal.fire({
+            icon: 'error',
+            title: 'Empty Order',
+            text: '@TempData["Error"]'
+        });
+    </script>
+}
+
+
+
+
+
+<script src="~/Scripts/bootstrap.bundle.js"></script>
+
+
+
+<script>
+    $(document).ready(function () {
+        updateSummary();
+        calculateCashChange();
+    });
+
+</script>
+
+
+<!--============================================================== Dark/Light Mode Script ===========================================================-->
+<script>
+        $(document).ready(function () {
+            var darkModeEnabled = localStorage.getItem("darkModeEnabled");
+
+            if (darkModeEnabled === "true") {
+                enableDarkMode();
+            }
+
+
+            function enableDarkMode() {
+                $("body").addClass("dark-mode");
+                $(".dropdown-menu").addClass("dropdown-menu-dark");
+                addDarkModeStylesheet();
+            }
+
+            function disableDarkMode() {
+                $("body").removeClass("dark-mode");
+                $(".dropdown-menu").removeClass("dropdown-menu-dark");
+                removeDarkModeStylesheet();
+            }
+
+            function addDarkModeStylesheet() {
+                if (!$('link[href="/Content/bootstrap-darkly.css"]').length) {
+                    $('head').append('<link href="/Content/bootstrap-darkly.css" rel="stylesheet" />');
+                }
+                $('head').append('<link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.black.min.css")" rel="stylesheet" type="text/css" />');
+            }
+
+            function removeDarkModeStylesheet() {
+                $('link[href="/Content/bootstrap-darkly.css"]').remove();
+                $('link[href="@Url.Content("~/Content/kendo/2020.1.114/kendo.black.min.css")"]').remove();
+            }
+
+
+            window.setDarkMode = function (mode) {
+                if (mode === 'dark') {
+                    enableDarkMode();
+                    localStorage.setItem("darkModeEnabled", "true");
+                } else {
+                    disableDarkMode();
+                    localStorage.setItem("darkModeEnabled", "false");
+                }
+            };
+        });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@*============================================================================ Kitchen Slip ==================================================*@
+<script>
+    $(document).ready(function () {
+        $("#kitchenSlip").click(function (event) {
+            event.preventDefault();
+
+            var selectedType = $('#orderType').val();
+            if (selectedType === "Dine In") {
+                var table = $('#tableNo').val();
+                if (table === "") {
+                    $('#tableNo').focus();
+                    alertify.error("Select Table No.");
+                    return;
+                }
+                else {
+                    printBill();
+                }
+            }
+            else {
+                printBill();
+            }
+        });
+
+
+        function printBill() {
+            var username = '@Session["Username"]';
+            var currentDate = new Date().toLocaleString();
+            var orderID = $("#orderID").val();
+            var orderType = $("#orderType").val();
+            var tableNumber = $("#tableNo").val();
+            var customer = $("#CustomerName").val();
+
+            var printWindow = window.open('', '', 'height=1080,width=1920');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print Kitchen Slip</title>
+                </head>
+                <body style="width:98mm; font-size:18px; font-family:Ebrima; margin:none">
+                    <h2 style="width:95mm; text-align:center; border:1px solid black;">Kitchen Slip</h2>
+                    <div style="text-align:center">Order # ${orderID}</div>
+                    <div style="text-align:center">Operator: ${username}</div>
+                    <div style="text-align:center;">Order Date: ${currentDate}</div>
+                    <div style="width:95mm;">
+                        <hr> Order Type: <span style="float:right">${orderType}</span>
+                        <br> Table No: <span style="float:right">${tableNumber}</span>
+                    </div><br>
+                    <table style="width:95mm; border:1px dashed black; font-size:16px; text-align:center">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `);
+
+            $("#productTable tbody tr").each(function () {
+                var serialNumber = $(this).find("td:eq(0)").text();
+                var itemName = $(this).find("td:eq(1)").text();
+                var quantity = $(this).find(".quantity-input").val();
+                var unitPrice = $(this).find("td:eq(3)").text();
+                var amount = $(this).find("td:eq(4)").text();
+
+                printWindow.document.write(`
+                    <tr>
+                        <td>${serialNumber}</td>
+                        <td>${itemName}</td>
+                        <td>${quantity}</td>
+                        <td>${unitPrice}</td>
+                        <td>${amount}</td>
+                    </tr>
+                `);
+            });
+
+            printWindow.document.close();
+            printWindow.print();
+            printWindow.close();
+        }
+    });
+
+</script>
+
+
+
+
+
+@*============================================================================ Customer Bill ==================================================*@
+<script>
+    $(document).ready(function () {
+        $("#customerBill").click(function (event) {
+        event.preventDefault();
+            var selectedType = $('#orderType').val();
+            if (selectedType === "Dine In") {
+                var table = $('#tableNo').val();
+                if (table === "") {
+                    $('#tableNo').focus();
+                    alertify.error("Select Table No.");
+                    return;
+                }
+                else {
+                    printBill();
+                }
+            }
+            else {
+                printBill();
+            }
+        });
+
+        function printBill() {
+            var username = '@Session["Username"]';
+            var orderID = $("#orderID").val();
+            var orderDate = new Date().toLocaleString();
+            var orderType = $("#orderType").val();
+            var tableNumber = $("#tableNo").val();
+            var customer = $("#CustomerName").val();
+
+            var printWindow = window.open('', '', 'height=1080,width=1920');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print Customer Bill</title>
+                </head>
+                <body style="width:98mm; font-size:18px; font-family:Ebrima; margin:none">
+                    <h1 style="width:95mm; text-align:center;">Company Logo</h2>
+                    <h2 style="width:95mm; text-align:center; border:1px solid black">Customer Bill</h2>
+                    <div style="text-align:center">Order # ${orderID}</div>
+                    <div style="text-align:center">Order Date: ${orderDate}</div>
+                    <div style="width:95mm;">
+                        <hr> Customer: <span style="float:right">${customer}</span>
+                        <br> Order Type: <span style="float:right">${orderType}</span>
+                        <br> Table No: <span style="float:right">${tableNumber}</span>
+                    </div><br>
+                    <table style="width:95mm; border:1px dashed black; font-size:16px; text-align:center">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `);
+
+            $("#productTable tbody tr").each(function () {
+                var serialNumber = $(this).find("td:eq(0)").text();
+                var itemName = $(this).find("td:eq(1)").text();
+                var quantity = $(this).find(".quantity-input").val();
+                var unitPrice = $(this).find("td:eq(3)").text();
+                var amount = $(this).find("td:eq(4)").text();
+
+                printWindow.document.write(`
+                    <tr>
+                        <td>${serialNumber}</td>
+                        <td>${itemName}</td>
+                        <td>${quantity}</td>
+                        <td>${unitPrice}</td>
+                        <td>${amount}</td>
+                    </tr>
+                `);
+            });
+
+
+            printWindow.document.write(`
+                        </tbody>
+                    </table>
+                    <div style="width:95mm;">
+                        <br> Subtotal: <span style="float:right">${$("#subtotalTxt").text()}</span>
+                        <br> Tax (${$("#tax").val()}%): <span style="float:right">$ ${$("#taxAmount").val()}</span>
+                        <br> Service Charges: <span style="float:right">$ ${$("#serviceCharges").val()}</span>
+                        <br> Discount: <span style="float:right">${$("#discountedPrice").text()}</span>
+                        <br><h3> Total: <span style="float:right">${$("#totalTxt").text()}</h3></span>
+                    </div>
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            printWindow.print();
+            printWindow.close();
+        }
+    });
+
+</script>
+
+
+
+
+
+@*============================================================================ Hide Items on Checkbox =========================================*@
+<script>
+    $(document).ready(function () {
+        $('#hideItems').on('change', function () {
+            var isChecked = $(this).is(':checked');
+            $('.item').each(function () {
+                if (isChecked) {
+                    $(this).hide();
+                } else {
+                    $(this).show();
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+
+    $(document).ready(function () {
+        var serialNumber = 1;
+        var selectedProducts = [];
+
+        updateSummary();
+        calculateCashChange();
+
+        //=============================================================== Add Products in the table on Product Selection ===========================>
+
+        $(".product").on("click", function () {
+            var productName = $(this).find(".title").text().trim();
+            var productId = $(this).find(".product-id").val();
+            var unitPrice = parseFloat($(this).find(".unit-price").val());
+
+            var existingRow = $("#productTable tbody tr").filter(function () {
+                return $(this).find(".product-id").val() === productId;
+            });
+
+            if (existingRow.length > 0) {
+                // ✅ If product exists, increase qty
+                var qtyInput = existingRow.find(".quantity-input");
+                var newQty = parseInt(qtyInput.val()) + 1;
+                qtyInput.val(newQty);
+
+                var total = (newQty * unitPrice).toFixed(2);
+                existingRow.find("td").eq(4).html(total);
+                existingRow.find("input[name$='.TotalPrice']").val(total);
+                existingRow.find("input[name$='.Quantity']").val(newQty);
+            } else {
+                // ❌ Product doesn't exist, create new row
+                var rowIndex = $("#productTable tbody tr").length;
+                var serialNo = rowIndex + 1;
+
+                var newRow = $("<tr>").append(
+                    $("<td>").text(serialNo),
+                    $("<td>").html(
+                        productName +
+                        '<input type="hidden" class="product-id" value="' + productId + '">' +
+                        '<input type="hidden" name="order_Details[' + rowIndex + '].ItemID" value="' + productId + '">' +
+                        '<input type="hidden" name="order_Details[' + rowIndex + '].ItemName" value="' + productName + '">'
+                    ),
+                    $("<td>").append(
+                        '<div class="input-group">' +
+                        '<div class="input-group-prepend">' +
+                        '<button class="btn btn-secondary btn-sm decrease-qty" type="button">-</button>' +
+                        '</div>' +
+                        '<input type="number" name="order_Details[' + rowIndex + '].Quantity" class="quantity-input form-control form-control-sm" value="1" min="1" readonly>' +
+                        '<div class="input-group-append">' +
+                        '<button class="btn btn-secondary btn-sm increase-qty" type="button">+</button>' +
+                        '</div>' +
+                        '</div>'
+                    ),
+                    $("<td>").html(
+                        unitPrice.toFixed(2) +
+                        '<input type="hidden" class="unit-price" value="' + unitPrice + '">' +
+                        '<input type="hidden" name="order_Details[' + rowIndex + '].UnitPrice" value="' + unitPrice + '">'
+                    ),
+                    $("<td>").html(
+                        unitPrice.toFixed(2) +
+                        '<input type="hidden" name="order_Details[' + rowIndex + '].TotalPrice" value="' + unitPrice.toFixed(2) + '">'
+                    ),
+                    $("<td>").html('<a class="remove-btn btn btn-danger btn-sm text-white"> <i class="fa fa-times"></i> </a>')
+                );
+
+                $("#productTable tbody").append(newRow);
+            }
+
+            resequenceFormNames();
+            updateSummary();
+            calculateCashChange();
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+        // Event delegation for plus and minus buttons
+        $(document).on("click", ".increase-qty", function () {
+            var quantityInput = $(this).closest('.input-group').find('.quantity-input');
+            var currentQuantity = parseInt(quantityInput.val());
+            quantityInput.val(currentQuantity + 1);
+            updateSummary();
+            calculateCashChange();
+        });
+
+        $(document).on("click", ".decrease-qty", function () {
+            var quantityInput = $(this).closest('.input-group').find('.quantity-input');
+            var currentQuantity = parseInt(quantityInput.val());
+            if (currentQuantity > 1) {
+                quantityInput.val(currentQuantity - 1);
+                updateSummary();
+                calculateCashChange();
+            }
+        });
+
+
+
+
+
+        function resequenceFormNames() {
+            $("#productTable tbody tr").each(function (index) {
+                $(this).find("td:first").text(index + 1);
+
+                $(this).find("input[name^='order_Details']").each(function () {
+                    var nameAttr = $(this).attr("name");
+                    var newName = nameAttr.replace(/\[\d+\]/, "[" + index + "]");
+                    $(this).attr("name", newName);
+                });
+            });
+        }
+
+
+
+
+
+
+
+
+        //======================================================================= Manual Quantity Input in Products Table ===========================>
+        $("#productTable").on("input", ".quantity-input", function () {
+            updateSummary();
+            calculateCashChange();
+        });
+
+
+
+
+
+
+        //======================================================================= Remove Products from table ===========================>
+        $("#productTable").on("click", ".remove-btn", function () {
+            var removedProductId = $(this).closest("tr").find(".product-id").val();
+            var removedIndex = selectedProducts.indexOf(removedProductId);
+            if (removedIndex !== -1) {
+                selectedProducts.splice(removedIndex, 1);
+            }
+
+            $(this).closest("tr").remove();
+            resequenceSerialNumbers();
+            resequenceFormNames(); // 👈 ADD THIS
+            updateSummary();
+            calculateCashChange();
+
+        });
+
+
+
+
+
+
+
+        //============================================================= Change Amount Summary on Discount Input ===========================>
+        $("#discount").on("input", function () {
+            updateSummary();
+            calculateCashChange();
+        });
+
+
+
+        //============================================================= Change Amount Summary on Tax Input ===========================>
+        $("#tax, #deliveryCharges, #serviceCharges").on("input", function () {
+            updateSummary();
+            calculateCashChange();
+        });
+
+
+
+
+        //============================================================= Amount Summary Update with Product Selection ===========================>
+        function updateSummary() {
+            var subtotal = 0;
+
+            $("#productTable tbody tr").each(function (index) {
+                var price = parseFloat($(this).find(".unit-price").val());
+                var quantity = parseFloat($(this).find(".quantity-input").val());
+                var rowSubtotal = price * quantity;
+
+                $(this).find("td:eq(4)").text(rowSubtotal.toFixed(2));
+                $(this).find('input[name^="order_Details["][name$="].TotalPrice"]').val(rowSubtotal.toFixed(2));
+
+                subtotal += rowSubtotal;
+            });
+
+            var discountPercentage = parseFloat($("#discount").val());
+            var discountValue = (subtotal * discountPercentage) / 100;
+            var discTotal = subtotal - discountValue;
+            var discountedPrice = subtotal * discountPercentage / 100;
+
+            var taxPercent = parseFloat($("#tax").val());
+            var taxAmount = (subtotal * taxPercent) / 100;
+            var deliveryCharges = parseFloat($("#deliveryCharges").val());
+            var serviceCharges = parseFloat($("#serviceCharges").val());
+
+            var chargesAmount = taxAmount + deliveryCharges + serviceCharges
+            var totalAmount = discTotal + chargesAmount;
+
+
+            $("#subtotal").val(subtotal.toFixed(2));
+            $("#subtotalTxt").text("$ " + subtotal.toFixed(2));
+
+            $("#total").val(totalAmount.toFixed(2));
+            $("#totalTxt").text("$ " + totalAmount.toFixed(2));
+
+            $("#discountedPriceVal").val(discountedPrice.toFixed(2));
+            $("#discountedPrice").text("-$ " + discountedPrice.toFixed(2));
+
+            $("#taxAmount").val(taxAmount.toFixed(2));
+
+
+            calculateCashChange();
+        }
+
+
+
+
+
+
+
+
+        //============================================================= Cash Tendered Input Calculation ===========================>
+        function calculateCashChange() {
+            var cashTenderedValue = parseFloat($("#cashTendered").val());
+            var totalAmount = parseFloat($("#total").val());
+            var discount = parseFloat($("#discount").val());
+            var taxPercent = parseFloat($("#tax").val());
+
+            if (!isNaN(cashTenderedValue) && !isNaN(totalAmount) && !isNaN(discount)) {
+                var cashChange = cashTenderedValue - totalAmount;
+                $("#cashChange").val(cashChange.toFixed(2));
+            } else {
+                $("#cashChange").val('0.00');
+            }
+        }
+
+        $("#discount, #cashTendered, #tax, #deliveryCharges, #serviceCharges").on("input", calculateCashChange);
+        calculateCashChange();
+        updateSummary();
+
+
+
+
+
+
+
+
+        //============================================================= Serial Number Generate Sequence Wise ===========================>
+        function resequenceSerialNumbers() {
+            $("#productTable tbody tr").each(function (index) {
+                $(this).find("td:first").text(index + 1);
+            });
+            serialNumber = $("#productTable tbody tr").length + 1;
+        }
+
+
+
+
+
+
+
+        //==================================================================== Products Search Input Bar ===========================>
+        $(document).ready(function () {
+            $("#searchInput").on("keyup", function () {
+                var searchQuery = $(this).val().toLowerCase();
+
+                $("#items .col-xl-3, #items .col-xl-2").each(function () {
+                    var productName = $(this).find(".title").text().toLowerCase();
+                    if (productName.includes(searchQuery)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+        });
+
+
+
+
+
+
+
+        //==================================================================== Display Cash Calculation on Payment Method Selection ===========================>
+        $(document).ready(function () {
+            $("#PaymentMethod").change(function () {
+                var selectedPaymentMethod = $(this).val();
+
+                if (selectedPaymentMethod === "Cash") {
+                    $("#CashSummary").show();
+                } else {
+                    $("#CashSummary").hide();
+                }
+            });
+        });
+
+
+
+
+
+
+        //======================================================== Enable/Disable Table on ORDER TYPE Selection ===========================>
+        $(document).ready(function () {
+            $("#orderType").click(function () {
+                var selectedType = $(this).val();
+
+                if (selectedType === "Dine In") {
+                    $('#holdOrderBtn').removeAttr('disabled');
+                    $("#tableNo").removeAttr('disabled');
+                } else {
+                    $('#holdOrderBtn').attr('disabled', 'disabled');
+                    $("#tableNo").attr('disabled', 'disabled');
+                    $("#tableNo").val("");
+                }
+            });
+        });
+
+
+
+
+
+
+
+
+        //==================================================================== Item Quantity validation ===========================>
+        $("#productTable").on("input", ".quantity-input", function () {
+            var quantity = parseInt($(this).val());
+
+            if (isNaN(quantity) || quantity <= 0) {
+                alertify.error("Quantity must be greater than 0.");
+                $(this).val(1);
+            }
+
+            updateSummary();
+            calculateCashChange();
+        });
+
+    });
+</script>
+
+
+
+
+
+
+@* ============================================================ HOLD ORDER =================================================================== *@
+<script>
+    $(document).ready(function () {
+        $("#holdOrderBtn").click(function (e) {
+            e.preventDefault();
+
+            var selectedType = $('#orderType').val();
+            if (selectedType === "Dine In") {
+                var table = $('#tableNo').val();
+                if (table === "") {
+                    $('#tableNo').focus();
+                    alertify.error("Select Table No.");
+                    return;
+                } else {
+                    Swal.fire({
+                        title: 'Hold Order',
+                        text: 'Are you sure?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: 'dodgerblue',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Hold',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $("#holdOrderButtonValue").val("Hold Order");
+                            $("#form").submit();
+                        }
+                    });
+                }
+            } else {
+                Swal.fire({
+                    title: 'Hold Order',
+                    text: 'Are you sure?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: 'dodgerblue',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Hold',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("#holdOrderButtonValue").val("Hold Order");
+                        $("#form").submit();
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+
+
+
+
+
+
+@* ==================================================================== SUBMIT BUTTON FUNCTIONS =======================================>*@
+<script>
+    $("#submitBtn").click(function (event) {
+        event.preventDefault();
+
+
+
+
+
+
+        //================================================= Table selection validation on Order Type ================================================>
+        var selectedType = $('#orderType').val();
+        if (selectedType === "Dine In") {
+            var table = $('#tableNo').val();
+            if (table === "" || !table) {
+                $('#tableNo').focus();
+                alertify.error("Select Table No.");
+                return;
+            }
+        }
+
+
+
+
+
+
+
+
+        //================================================= If Order is Empty ================================================>
+
+        var rowCount = $("#productTable tbody tr").length;
+        if (rowCount === 0) {
+            swal.fire({
+                title: 'Empty Order',
+                icon: 'warning',
+                text: 'Please add at least one item to proceed.',
+            })
+            return;
+        }
+
+
+
+
+
+
+        //================================================= If Discount is Invalid ================================================>
+
+        if ($('#discountedPrice').text() === "" || $('#discount').val() === "" || $('#discount').val() < 0) {
+            $('#discount').focus();
+            swal.fire({
+                icon: 'error',
+                title: 'Invalid Discount Value',
+                text: 'Discount must be greater than 0 and less than 100.'
+            })
+            return;
+        }
+
+
+
+
+
+
+        //================================================= Discount Percentage Condition ================================================>
+
+        var discountPercentage = parseFloat($("#discount").val());
+        if (discountPercentage > 100) {
+            $('#discount').val();
+            $('#discount').focus();
+            swal.fire({
+                icon: 'error',
+                title: 'Invalid Discount Percentage',
+                text: 'Discount % must be less than 100.'
+            })
+            return;
+        }
+
+
+
+
+
+
+
+        //================================================= If Cash is Lower than total amount ================================================>
+
+        var cashChange = parseFloat($("#cashChange").val());
+        if (cashChange < 0) {
+            swal.fire({
+                icon: 'error',
+                title: 'Low Cash',
+                text: 'Cash received is less than the total amount.'
+            });
+            return;
+        }
+
+
+
+
+
+
+        //================================================= Order Status Validation ================================================>
+
+        //if ($('#orderStatus').val() === "Pending" || $('#orderStatus').text() === "" || $('#orderStatus').val() != "Completed") {
+        //    $('#orderStatus').focus();
+        //    swal.fire({
+        //        icon: 'warning',
+        //        title: 'Invalid Order Status',
+        //        text: 'Order status must be set to completed.'
+        //    })
+        //    return;
+        //}
+
+
+
+
+
+
+        //================================================= Tax Percentage Condition ================================================>
+
+        var taxPercentage = parseFloat($("#tax").val());
+        if (taxPercentage > 100 || taxPercentage < 0) {
+            $('#tax').focus();
+            swal.fire({
+                icon: 'error',
+                title: 'Invalid Tax Percentage',
+                text: 'Must be greater than 0 and less than 100.'
+            })
+            return;
+        }
+
+
+
+
+
+
+        //================================================= If Tax is Invalid ================================================>
+
+        if ($('#tax').val() === "") {
+            $('#tax').focus();
+            swal.fire({
+                icon: 'error',
+                title: 'Invalid Tax Value',
+                text: 'Must not be empty.'
+            })
+            return;
+        }
+
+
+
+
+
+        //================================================= If DC & SC is invalid ================================================>
+
+        if ($('#deliveryCharges').val() === "" || $('#serviceCharges').val() === "") {
+            swal.fire({
+                icon: 'error',
+                title: 'Delivery or Service charges is invalid',
+            })
+            return;
+        }
+
+
+
+
+
+
+
+        //================================================= Cash Received ================================================>
+
+        if ($('#PaymentMethod').val() === "Cash") {
+            if ($('#cashTendered').val() === "" || $('#cashTendered').val() == 0) {
+                $('#cashTendered').focus();
+                swal.fire({
+                    icon: 'error',
+                    title: 'Cash received must not be empty',
+                })
+                return;
+            }
+        } else {
+            $('#cashTendered').val(0);
+            $("#cashChange").val(0);
+        }
+
+
+
+
+
+
+        //================================================= Confirm Order ================================================>
+
+        Swal.fire({
+            title: 'Confirm Order',
+            text: 'Are you sure you want to complete the order?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#3bc600',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Confirm',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                alertify.success("Please Wait...")
+                $("#form").submit();
+            }
+        });
+    });
+</script>
+
+
+
+

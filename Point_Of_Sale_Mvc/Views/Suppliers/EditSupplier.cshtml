@@ -1,0 +1,76 @@
+﻿@model Point_Of_Sale_Mvc.Models.Supplier
+
+@{
+    ViewBag.Title = "Edit Supplier";
+}
+
+<h3 class="font-weight-bold">Edit Supplier</h3>
+<br />
+
+<div class="card">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.HiddenFor(model => model.SupplierID)
+
+        <div class="card-body">
+            <div class="row mt-5">
+                <b class="col-md-1 mt-1 text-right">
+                    Name
+                </b>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" name="SupplierName" value="@Model.SupplierName" autofocus />
+                </div>
+                <b class="col-md-1 mt-1 text-right">
+                    Company
+                </b>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" name="CompanyName" value="@Model.CompanyName" />
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <b class="col-md-1 mt-1 text-right">
+                    Phone
+                </b>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" name="Phone" value="@Model.Phone" />
+                </div>
+                <b class="col-md-1 mt-1 text-right">
+                    Email
+                </b>
+                <div class="col-md-2">
+                    <input type="email" class="form-control" name="Email" value="@Model.Email" />
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <b class="col-md-1 mt-1 text-right">
+                    Address
+                </b>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" name="Address" value="@Model.Address" autofocus />
+                </div>
+                <b class="col-md-1 mt-1 text-right">
+                    City
+                </b>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" name="City" value="@Model.City" />
+                </div>
+                <b class="col-md-1 mt-1 text-right">
+                    Country
+                </b>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" name="Country" value="@Model.Country" />
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer mt-8">
+            <a class="btn btn-secondary bg-gradient" href="/Suppliers/SupplierList"> <i class="fa fa-arrow-left"></i> Go Back</a>
+            <button type="submit" class="btn btn-primary bg-gradient "><i class="fa fa-save"></i> Update</button>
+        </div>
+
+    }
+</div>

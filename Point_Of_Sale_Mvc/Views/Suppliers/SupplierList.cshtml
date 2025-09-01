@@ -1,0 +1,126 @@
+﻿@model IEnumerable<Point_Of_Sale_Mvc.Models.Supplier>
+
+
+@{
+    ViewBag.Title = "Suppliers";
+}
+
+
+<body>
+
+    <h3 class="font-weight-bold">Suppliers</h3>
+    <br />
+
+    @using (Html.BeginForm("Create", "Suppliers", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="card small">
+            <div class="card-header h4">Add New Supplier</div>
+            <div class="card-body row">
+                <div class="col-md-2">
+                    <label class="form-label fw-bold"> Supplier Name</label>
+                    <input type="text" class="form-control form-control-sm" name="SupplierName" required autofocus />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold"> Company Name</label>
+                    <input type="text" class="form-control form-control-sm" name="CompanyName" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold"> Phone</label>
+                    <input type="number" class="form-control form-control-sm" name="Phone" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold"> Email</label>
+                    <input type="email" class="form-control form-control-sm" name="Email" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold"> Address</label>
+                    <input type="text" class="form-control form-control-sm" name="Address" />
+                </div>
+                <div class="col-md-2 mt-4">
+                    <label class="form-label fw-bold"> City</label>
+                    <input type="text" class="form-control form-control-sm" name="City" required />
+                </div>
+                <div class="col-md-2 mt-4">
+                    <label class="form-label fw-bold"> Country</label>
+                    <input type="text" class="form-control form-control-sm" name="Country" />
+                </div>
+            </div>
+            <div class="card-footer mt-3 text-right">
+                <button type="submit" class="btn btn-primary bg-gradient"> Create</button>
+            </div>
+        </div>
+    }
+
+    <div class="mt-5">
+        @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.Supplier>()
+                              .Name("grid")
+                              .Columns(columns =>
+                              {
+                                  columns.Bound(c => c.SupplierID).Width(30).Title("Report").ClientTemplate("<a href='/ReportViewer/ViewPO?SupplierID=#=SupplierID#' class='btn btn-success btn-sm'><i class='fa fa-file-text fa-fw'></i>&nbsp;Supplier Report</a>").HeaderHtmlAttributes(new { style = "font-weight:bold" }).Filterable(false).Sortable(false);
+                                  columns.Bound(c => c.SupplierName).Width(30).Title("Supplier").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.CompanyName).Width(30).Title("Company Name").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.Address).Width(30).Title("Address").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.Phone).Width(30).Title("Phone").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.Email).Width(30).Title("Email").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.City).Width(30).Title("City").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.Country).Width(30).Title("Country").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.CreatedBy).Width(30).Title("Created By").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.CreatedDateTime).Width(30).Title("Entry Date Time").Format("{0: dd-MMM-yyyy}").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                  columns.Bound(c => c.SupplierID).Width(30).Title("Action").ClientTemplate("<a href='/Suppliers/EditSupplier?id=#=SupplierID#' class='btn btn-secondary btn-sm'><i class='fa fa-edit'></i>&nbsp;Edit</a>").HeaderHtmlAttributes(new { style = "font-weight:bold" }).Filterable(false).Sortable(false);
+                              })
+                              .HtmlAttributes(new { style = "height:400px; font-size:14px" })
+                              .Scrollable()
+                              .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                              .Sortable()
+                              .Reorderable(reorder => reorder.Columns(true))
+                              .Navigatable()
+                              .ColumnMenu()
+                              .Selectable()
+                              .Pageable(pageable => pageable
+                                  .Refresh(true)
+                                  .PageSizes(true)
+                                  .ButtonCount(10))
+                              .DataSource(dataSource => dataSource
+                                  .Ajax()
+                                  .Read(read => read.Action("Supplier_Read", "Get"))
+                                  .PageSize(20))
+        )
+
+    </div>
+</body>
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.success("@TempData["Error"]");
+    </script>
+}
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#example').DataTable({
+            "pageLength": 5,
+            "lengthMenu": [5, 10, 25, 50, 100],
+            "language": {
+                "lengthMenu": "Show _MENU_ entries",
+                "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                "infoEmpty": "Showing 0 to 0 of 0 entries",
+                "infoFiltered": "(filtered from _MAX_ total entries)",
+                "search": "Search:"
+            }
+        });
+    });
+</script>

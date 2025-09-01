@@ -1,0 +1,869 @@
+﻿@{
+    String DocumentTitle = ViewBag.DocumentTitle;
+    ViewData["Title"] = DocumentTitle;
+}
+
+
+<style>
+    /* ============================================
+                                           Form and Input Elements Styling
+                                        ============================================ */
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+        height: 24px;
+        font-size: 14px;
+    }
+
+    .k-dropdown {
+        height: 24px;
+        font-size: 14px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    /* ============================================
+                                           Grid Styling (Grid1)
+                                        ============================================ */
+    #Grid1 .k-grid-header th,
+    #Grid1 .k-grid-content td,
+    #Grid1 .k-grid-footer td {
+        font-size: 13px !important;
+    }
+
+    #Grid1 .k-grid-header th,
+    #SearchGrid .k-grid-header th {
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    #Grid1 .k-pager-wrap {
+        font-size: 13px !important;
+    }
+
+    #Grid1 {
+        font-size: 13px !important;
+        width: 100%;
+    }
+
+    /* ============================================
+                                           Layout and General Container Styling
+                                        ============================================ */
+    .container-fluid {
+        padding: 0;
+    }
+
+    .form-group label {
+        min-width: 100px;
+    }
+
+    .form-control {
+        width: 100%;
+    }
+
+    .card {
+        margin-bottom: 0px;
+    }
+
+    /* ============================================
+                                           Search Modal Styling
+                                        ============================================ */
+    #searchModal .k-grid td {
+        font-size: 14px;
+    }
+
+    #searchModal .k-grid-header th {
+        font-size: 14px;
+    }
+
+    #searchModal .k-grid-toolbar {
+        font-size: 14px;
+    }
+
+    #searchModal .k-pager-wrap {
+        font-size: 14px;
+    }
+</style>
+
+
+
+<div class="">
+    <!-- =============================== Page Header =============================== -->
+    <div class="row">
+        <div class="col-lg-3">
+            <h4 class="fw-bold"> @DocumentTitle</h4>
+        </div>
+        <div class="col-lg-2">
+            <button id="openInNewTabBtn" title="F9" onclick="window.open(window.location.href, '_blank')" class="btn btn-outline-dark btn-sm">
+                <i class="fa fa-external-link fa-fw"></i> Open in new tab
+            </button>
+        </div>
+        <div class="col-lg-2 text-center">
+            <h5 id="formTitle" style="font-size:16px"></h5>
+        </div>
+        <div class="col-lg-5 text-end">
+            <b>Access:</b>
+        </div>
+    </div>
+
+    <!-- =============================== Form =============================== -->
+    <div class="row">
+        <div class="col-xl-11">
+            <div class="card">
+                <div class="card-body">
+                    <div id="Form">
+                        <form id="customerFormData" enctype="multipart/form-data" class="row">
+                            <!-- Customer Information Section -->
+                            <div class="col-md-4">
+                                <!-- Customer ID -->
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label for="CategoryID">Category ID</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" id="CategoryID" class="form-control fw-bold text-danger" disabled readonly />
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="row mt-2">
+                                    <div class="col-md-3">
+                                        <label for="Description">Description</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" id="Description" class="form-control" disabled />
+                                    </div>
+                                </div>
+
+                                <!-- CategoryName -->
+                                <div class="row mt-2">
+                                    <div class="col-md-3">
+                                        <label for="CategoryName">CategoryName</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" id="CategoryName" class="form-control" disabled />
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-3 mt-3">
+                                        <label for="Image">Upload Image</label>
+                                    </div>
+                                    <div class="col-md-7 mt-3">
+                                        <input accept="image/jpeg, image/png, image/jpg" type="file" id="Image" name="file" class="form-control form-control-sm" disabled />
+                                    </div>
+                                    <div class="col-md-2 mt-1 position-relative">
+                                        <div class="image-container" style="position: relative; display: inline-block;">
+                                            <img id="ImgPreview" src="/Img/image.png" alt="Image Preview" class="rounded-circle img-thumbnail" style="border-radius:100%;" />
+                                            <button type="button" id="plusBtn" class="btn bg-transparent position-absolute" style="top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; width:50px; height:50px;" data-bs-toggle="modal" data-bs-target="#imageModal"> </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Modal for Larger Image -->
+                                <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-body text-center">
+                                                <img id="LargeImgPreview"
+                                                     src="/Img/image.png"
+                                                     alt="Large Image Preview"
+                                                     class="img-thumbnail"
+                                                     style="border-radius:100%; height:300px;" />
+                                                <p>
+                                                    <label class="btn btn-secondary btn-sm mt-3"
+                                                           for="Image">
+                                                        <i class="fa fa-edit fa-fw"></i> Upload / Edit Image
+                                                    </label>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--------------------------------------------------------- USER ACCESS LEVEL BUTTONS ------------------------------------------------------->
+        <div class="col-xl-1">
+            <div class="card h-100 p-1">
+                <button id="cmdAdd" class="btn btn-primary btn-sm mb-1" title="Alt + N"><i class="fa fa-plus fa-lg fa-fw"></i> Add New</button>
+                <button id="cmdSave" class="btn btn-success btn-sm mb-1" title="Alt + S" disabled><i class="fa fa-save fa-lg fa-fw"></i> Save</button>
+                <button id="cmdCancel" class="btn btn-danger btn-sm mb-1" title="Alt + C" disabled><i class="fa fa-times fa-lg fa-fw"></i> Cancel</button>
+                <button id="btnSearch" class="btn btn-info btn-sm mb-1" title="Alt + e"><i class="fa fa-search fa-lg"></i> Search</button>
+                <a id="cmdClose" href="/Home/Index" class="btn btn-secondary btn-sm mb-1" title="Close"><i class="fa fa-times-circle fa-lg fa-fw"></i> Close</a>
+            </div>
+        </div>
+        <!--------------------------------------------------------- USER ACCESS LEVEL BUTTONS ------------------------------------------------------->
+    </div>
+</div>
+
+
+
+
+
+
+<!--------------------------------------------------------- SEARCH MODAL ------------------------------------------------------->
+@*<div class="modal fade" id="searchModal2" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchModalLabel">Search Bound Grid</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="p-3">
+                        <div class="search-container2">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <input type="text" id="searchBox2" class="form-control form-control-lg fw-bold" placeholder="Search..." autofocus />
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <button class="btn btn-primary" id="loadSearchGrid2" title="ALT + R"><i class="fa fa-spinner"></i> Refresh Data</button>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+
+                        <div id="searchGridContainer">
+                            @(
+                                                Html.Kendo().Grid<Category>()
+                                                .Name("SearchGrid")
+                                                .Columns(columns =>
+                                                {
+                                                    columns.Bound(c => c.CategoryID).Width(50).Title("Customer ID");
+                                                    columns.Bound(c => c.Description).Width(150).Title("Description");
+                                                })
+                                                .ColumnMenu(col => col.Filterable(true))
+                                                .HtmlAttributes(new { style = "height:600px; font-size:13px" })
+                                                .Resizable(r => r.Columns(true))
+                                                .Scrollable(scrollable => scrollable.Enabled(true))
+                                                .Selectable(selectable => selectable.Mode(GridSelectionMode.Single))
+                                                .DataSource(dataSource => dataSource
+                                                .Ajax()
+                                                .PageSize(100)
+                                                .Read(read => read.Action("SearchCustomerGrid", "Search"))
+                                                .ServerOperation(true)
+                                                .AutoSync(true)
+                                                )
+                                                .AutoBind(false)
+                            )
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+<!--------------------------------------------------------- SEARCH MODAL ------------------------------------------------------->
+<!--------------------------------------------------------- GRID ------------------------------------------------------->
+<div class="container-fluid mt-3">
+    <div class="col-md-12">
+        @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.Category>()
+                                                .Name("Grid1")
+                                                .Columns(columns =>
+                                                {
+
+                                                    columns.Command(command =>
+                                                    {
+                                                        command.Custom("Edit").Text("<i class='fas fa-edit'></i> Edit").Click("onEditClick").HtmlAttributes(new { @class = "btn btn-primary" });
+                                                        command.Custom("Delete").Text("<i class='fas fa-trash-alt'></i> Delete").Click("onDeleteClick").HtmlAttributes(new { @class = "btn btn-danger" });
+                                                    }).Title("Actions").Width(50);
+                                                    columns.Bound(c => c.CategoryID).Width(50).Title("CategoryID");
+                                                    columns.Bound(c => c.CategoryName).Width(100).Title("CategoryName").Filterable(true);
+                                                    columns.Bound(c => c.Description).Width(100).Title("Description").Filterable(true);
+                                                    //columns.Bound(c => c.CreatedOn).Width(50).Title("Created On").Filterable(true);
+                                                    columns.Bound(c => c.CreatedBy).Width(50).Title("Created By").Filterable(true);
+                                                })
+                                                .ToolBar(toolbar =>
+                                                {
+                                                    toolbar.Search();
+                                                })
+                                                .Filterable()
+                                                .ColumnMenu(col => col.Filterable(true))
+                                                .HtmlAttributes(new { style = "height:500px;" })
+                                                .Pageable(pageable => pageable
+                                                .Refresh(true)
+                                                .PageSizes(new[] { 10, 20, 50 })
+                                                .ButtonCount(5)
+                                                )
+                                                .Sortable()
+                                                .Resizable(r => r.Columns(true))
+                                                .Reorderable(reorderable => reorderable.Columns(true))
+                                                .Scrollable(scrollable => scrollable.Enabled(true))
+                                                .DataSource(dataSource => dataSource
+                                                .Ajax()
+                                                .Batch(true)
+                                                .PageSize(20)
+                                                .AutoSync(true)
+                                                .Read(read => read.Action("Categories_Read", "Get"))
+                                                .Create(create => create.Action("Save", "Category"))
+                                                .Update(update => update.Action("Save", "Category"))
+                                                .Destroy(destroy => destroy.Action("Delete", "Category"))
+                                                .ServerOperation(false)
+
+                                                )
+        )
+    </div>
+</div>
+<!--------------------------------------------------------- GRID ------------------------------------------------------->
+<!---------------------------------------------------------------------------------------------------------------
+                                               MAIN JS FUNCTIONS
+---------------------------------------------------------------------------------------------------------------->
+<script>
+    $(document).ready(function () {
+        $('input[type="text"]').on('focus', function () {
+            $(this).select();
+        });
+
+
+        // =========================== Keydown Events ============================
+        $('#CategoryID').on('keydown', function (e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                $('#Description').focus();
+            }
+        });
+
+        $('#CategoryName').on('keydown', function (e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                $('#Description').focus();
+            }
+        });
+
+        $('#Description').on('keydown', function (e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                $('#cmdSave').focus();
+            }
+        });
+
+        $("#Grid1").data("kendoGrid").dataSource.read();
+    });
+
+    // =========================== Add Button ============================
+    $('#cmdAdd').click(function () {
+        $('#Form').show();
+        $('#cmdSave').prop('disabled', false).show();
+        $('#cmdCancel').prop('disabled', false).show();
+
+        $('#formTitle').text("'Add New Record'").addClass("badge bg-primary").removeClass("bg-success");
+
+        enableAllTextBoxes();
+        setReplyMode("newrecord");
+
+        $.ajax({
+            type: "GET",
+            url: '@Url.Action("Get_Max_ID", "Category")',
+            success: function (data) {
+                if (data) {
+                    $('#CategoryID').val(data.MaxID);
+                }
+            },
+            error: function () {
+                alert("Error loading customer data.");
+            }
+        });
+
+        $('#Description').focus();
+    });
+
+    // =========================== Save Button ============================
+    $('#cmdSave').click(function () {
+        FillText();
+
+        var formData = new FormData();
+        formData.append("CategoryID", $('#CategoryID').val());
+        formData.append("Description", $('#Description').val());
+        formData.append("CategoryName", $('#CategoryName').val());
+
+        var fileInput = $('#Image')[0];
+        if (fileInput.files.length > 0) {
+            formData.append("file", fileInput.files[0]);
+        } else {
+            formData.append("file", null);
+        }
+
+        disableAllTextBoxes();
+
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("Save", "Category")',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                if (response.success) {
+                    alertify.success(response.message);
+                    $("#Grid1").data("kendoGrid").dataSource.read();
+                    $('#Form').show();
+                    $('#cmdSave').prop('disabled', true).show();
+                    $('#cmdCancel').prop('disabled', true).show();
+                } else {
+                    Swal.fire({
+                        title: "Error",
+                        text: response.message,
+                        icon: "error"
+                    });
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error saving record data: ' + error);
+            }
+        });
+    });
+
+    // =========================== Cancel Button ============================
+    $('#cmdCancel').click(function () {
+        $('#Form').show();
+        $('#cmdSave').prop('disabled', true).show();
+        $('#cmdCancel').prop('disabled', true).show();
+
+        $('#formTitle').text("").removeClass("badge bg-success");
+
+        disableAllTextBoxes();
+        clearAllTextBoxes();
+    });
+
+    // =========================== Edit Button Function ============================
+    function onEditClick(e) {
+        e.preventDefault();
+        var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+        setReplyMode("edit");
+
+        enableAllTextBoxes();
+
+        $.ajax({
+            type: "GET",
+            url: '@Url.Action("Edit", "Category")',
+            data: { id: dataItem.CategoryID },
+            success: function (data) {
+                console.log(data);
+                if (data) {
+                    $('#Form').show();
+                    $('#cmdSave').prop('disabled', false).show();
+                    $('#cmdCancel').prop('disabled', false).show();
+                    $('#formTitle').text("'Edit Record'").addClass("badge bg-success").removeClass("bg-primary");
+                    $('#CategoryID').val(data.CategoryID);
+                    $('#Description').val(data.Description);
+                    $('#CategoryName').val(data.CategoryName);
+
+                    if (data.Image) {
+                        const imageUrl = 'data:image/jpeg;base64,' + data.Image;
+                        $('#ImgPreview').attr('src', imageUrl).show();
+                        $('#LargeImgPreview').attr('src', imageUrl).show();
+                    } else {
+                        const defaultImageUrl = '/Img/image.png';
+                        $('#ImgPreview').attr('src', defaultImageUrl).show();
+                        $('#LargeImgPreview').attr('src', defaultImageUrl).show();
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                alert("Error loading customer data: " + error);
+            }
+        });
+
+        $('#Description').focus();
+        $('#Description').select();
+    }
+
+
+
+    // =========================== Delete Button Function ============================
+    function onDeleteClick(e) {
+        e.preventDefault();
+        if (confirm("Are you sure you want to delete this record?")) {
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("Delete", "Category")',
+                data: { id: dataItem.CategoryID },
+                success: function (response) {
+                    if (response.success) {
+                        $("#Grid1").data("kendoGrid").dataSource.read();
+                        alertify.success(response.message);
+                    } else {
+                        alertify.error(response.message);
+                    }
+                },
+                error: function () {
+                    alert("Error deleting customer.");
+                }
+            });
+        }
+    }
+
+    // =========================== Reply Mode ============================
+    function setReplyMode(mode) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SetReplyMode", "Category")',
+            data: JSON.stringify({ mode: mode }),
+            contentType: "application/json",
+            success: function (response) {
+                console.log("Reply mode set to: " + mode);
+            },
+            error: function () {
+                console.log("Error setting reply mode.");
+            }
+        });
+    }
+
+    // =========================== Enable All Fields ============================
+    function enableAllTextBoxes() {
+        $('input[type="text"], input[type="file"], input[type="number"], input[type="date"]').each(function () {
+            $(this).prop('disabled', false);
+        });
+
+        $('input[type="checkbox"]').each(function () {
+            $(this).prop('disabled', false);
+        });
+
+        $('.k-dropdown').each(function () {
+            var dropdown = $(this).data('kendoDropDownList');
+            if (dropdown) {
+                dropdown.enable(true);
+            }
+        });
+    }
+
+    // =========================== Disable All Fields ============================
+    function disableAllTextBoxes() {
+        $('input[type="text"], input[type="file"], input[type="number"], input[type="date"]').each(function () {
+            $(this).prop('disabled', true);
+        });
+
+        $('input[type="checkbox"]').each(function () {
+            $(this).prop('disabled', true);
+        });
+
+        $('.k-dropdown').each(function () {
+            var dropdown = $(this).data('kendoDropDownList');
+            if (dropdown) {
+                dropdown.enable(false);
+            }
+        });
+    }
+
+    // =========================== Clear All Fields ============================
+    function clearAllTextBoxes() {
+        $('input[type="text"], input[type="file"], input[type="number"], input[type="date"]').each(function () {
+            $(this).val("");
+        });
+
+        $('input[type="checkbox"]').each(function () {
+            $(this).prop('checked', false);
+        });
+
+        $('.k-dropdown').each(function () {
+            var dropdown = $(this).data('kendoDropDownList');
+            if (dropdown) {
+                dropdown.value("");
+            }
+        });
+
+        $('#ImgPreview').attr('src', '/Img/image.png');
+    }
+
+    // =========================== Fill Text ============================
+    function FillText() {
+        $('input[type="text"], input[type="number"]').each(function () {
+            if ($(this).val() === '') {
+                $(this).val('0');
+            }
+        });
+    }
+
+</script>
+
+
+
+
+
+
+
+
+
+<!---------------------------------------------------------------------------------------------------------------
+                                    IMAGE UPLOADING & PREVIEW FUNCTION
+---------------------------------------------------------------------------------------------------------------->
+<script>
+    /*** Validate and Process Uploaded Image ***/
+    $('#Image').change(function () {
+        var fileUpload = this;
+        var regex = new RegExp("([a-zA-Z0-9\\s_\\.-:])+(.jpg|.png|.gif)$");
+
+        if (regex.test(fileUpload.value.toLowerCase())) {
+            if (typeof (fileUpload.files) !== "undefined" && fileUpload.files.length > 0) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function () {
+                        var height = this.height;
+                        var width = this.width;
+
+                        if (height > 1500 || width > 1500) {
+                            $('#Image').val('');
+                            alertify.error("Height and Width must not exceed 1500 x 1500.");
+                            return false;
+                        }
+                        alertify.success("Uploaded image is valid.");
+                    };
+                };
+                reader.readAsDataURL(fileUpload.files[0]);
+            } else {
+                $('#Image').val('');
+                alertify.error("This browser does not support HTML5 or no file was selected.");
+                return false;
+            }
+        } else {
+            $('#Image').val('');
+            alertify.error("Please select a valid Image file (.jpg, .png, .gif).");
+            return false;
+        }
+    });
+
+    /*** Preview Uploaded Image ***/
+    $(document).ready(function () {
+        $('#Image').change(function () {
+            var file = this.files[0];
+
+            if (file && file.type.startsWith('image/')) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#ImgPreview').attr('src', e.target.result);
+                    $('#LargeImgPreview').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alertify.error("Please select a valid image file.");
+            }
+        });
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+<!---------------------------------------------------------------------------------------------------------------
+                                                SHORT KEYS
+---------------------------------------------------------------------------------------------------------------->
+<script>
+    $(document).keydown(function (e) {
+
+        if (e.altKey && e.key === 'a') {
+            $('#cmdAdd').click();
+            e.preventDefault();
+        }
+
+        if (e.altKey && e.key === 'c') {
+            $('#cmdCancel').click();
+            e.preventDefault();
+        }
+
+        if (e.key === 'F9') {
+            e.preventDefault();
+            $('#openInNewTabBtn').click();
+        }
+
+        if (e.altKey && e.key === 'r') {
+            e.preventDefault();
+            $('#loadSearchGrid, #loadSearchGrid2').trigger("click");
+        }
+
+        if (e.altKey && e.key === 'e') {
+            e.preventDefault();
+            $('#btnSearch').trigger("click");
+        }
+
+        if (e.altKey && (e.key === 'n' || e.key === 'a')) {
+            e.preventDefault();
+            $('#cmdAdd').trigger("click");
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+<!---------------------------------------------------------------------------------------------------------------
+                                        FORM COLOR CHANGING
+---------------------------------------------------------------------------------------------------------------->
+<script>
+    $(document).ready(function () {
+
+        $("#Grid1").find(".k-grid-content tr, .k-grid-header, .k-grid-footer, .k-pager-wrap").css("font-size", "9px");
+
+        $('input[type="text"], input[type="number"]').on('focus', function () {
+            $(this).css('background-color', 'orange');
+
+            $(this).select();
+
+            $(this).css({
+                'font-size': '18px',
+                'font-weight': 'bold'
+
+            });
+        });
+
+        $('input[type="text"], input[type="number"]').on('blur', function () {
+            $(this).css('background-color', '');
+
+            if ($(this).val() == '0') {
+                $(this).css('background-color', 'red');
+            }
+
+            $(this).css({
+                'font-size': '',
+                'font-weight': ''
+            });
+        });
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!---------------------------------------------------------------------------------------------------------------
+                                        SEARCH FORM IN MODAL POP UP
+---------------------------------------------------------------------------------------------------------------->
+<script>
+    $(document).ready(function () {
+        const grid = $("#SearchGrid").data("kendoGrid");
+        let isDataLoaded = false;
+        let highlightedRow = -1;
+
+        $('#btnSearch').click(function () {
+            $('#searchModal2').modal('show');
+        });
+
+        $('#searchModal2').on('shown.bs.modal', function () {
+            $('#searchBox2').focus();
+        });
+
+        $('#searchModal2').on('hidden.bs.modal', function () {
+            $('#CategoryID').focus();
+        });
+
+        $('#loadSearchGrid2').click(function () {
+            grid.dataSource.read();
+            isDataLoaded = true;
+        });
+
+        $("#searchBox2").on("input", function () {
+            if (!isDataLoaded) {
+                alert("Please Load Data before searching.");
+                return;
+            }
+
+            const value = $(this).val();
+            grid.dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "CategoryID", operator: "contains", value: value },
+                    { field: "Description", operator: "contains", value: value }
+                ]
+            });
+
+            highlightedRow = -1;
+        });
+
+        $('#searchModal2').on("keydown", function (e) {
+            if (!isDataLoaded) return;
+
+            const rows = grid.tbody.find("tr");
+            if (!rows.length) return;
+
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (highlightedRow < 0) {
+                    highlightedRow = 0;
+                } else if (highlightedRow < rows.length - 1) {
+                    highlightedRow++;
+                }
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (highlightedRow > 0) {
+                    highlightedRow--;
+                }
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                if (highlightedRow >= 0) {
+                    const selectedRow = $(rows[highlightedRow]);
+                    grid.select(selectedRow);
+                    const dataItem = grid.dataItem(selectedRow);
+                    if (dataItem) {
+                        updateTextBoxes(dataItem);
+                        $('#searchModal2').modal('hide');
+                    } else {
+                        alert("No data found for the selected row.");
+                    }
+                }
+            }
+
+            rows.removeClass("k-state-selected");
+            if (highlightedRow >= 0) {
+                const selectedRow = $(rows[highlightedRow]);
+                selectedRow.addClass("k-state-selected");
+
+                const container = grid.content;
+                const rowOffset = selectedRow[0].offsetTop;
+                container.scrollTop(rowOffset - container.height() / 2);
+            }
+        });
+
+        grid.tbody.on("dblclick", "tr", function () {
+            const dataItem = grid.dataItem($(this));
+            if (dataItem) {
+                updateTextBoxes(dataItem);
+                $('#searchModal2').modal('hide');
+            }
+        });
+
+        grid.tbody.on("click", "tr", function () {
+            grid.tbody.find("tr").removeClass("k-state-selected");
+            $(this).addClass("k-state-selected");
+            highlightedRow = $(this).index();
+        });
+
+        function updateTextBoxes(dataItem) {
+            if (dataItem && dataItem.CategoryID && dataItem.Description) {
+                $('#CategoryID').val(dataItem.CategoryID);
+                $('#Description').val(dataItem.Description);
+            } else {
+                alert("Unable to fetch data from the selected row.");
+            }
+        }
+    });
+</script>
+

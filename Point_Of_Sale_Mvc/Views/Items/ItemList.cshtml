@@ -1,0 +1,204 @@
+﻿@model Point_Of_Sale_Mvc.Models.Item
+
+@{
+    ViewBag.Title = "Menu Items";
+}
+
+<h3 class="font-weight-bold">Menu Items</h3>
+<br />
+
+
+<div class="card">
+    <div class="card-header h4">Add Menu Item</div>
+    @using (Html.BeginForm("ItemList", "Items", FormMethod.Post, new { enctype = "multipart/form-data", id = "addItemForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="card-body row gx-1">
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold"> Item Name</label>
+                <input type="text" class="form-control form-control-sm form-control form-control-sm-sm" placeholder="Burger, Fries etc." name="ItemName" id="itemName" autofocus required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold"> Description <span class="text-muted font-weight-normal">(Optional)</span></label>
+                <input class="form-control form-control-sm" placeholder="Describe Item..." name="Description" id="description">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label fw-bold"> Price</label>
+                <input type="number" placeholder="$" class="form-control form-control-sm" min="0.01" step="0.01" name="UnitPrice" id="unitPrice" required />
+            </div>
+            @*<div class="col-md-1">
+                <label class="form-label fw-bold"> Stock Qty</label>
+                <input type="number" class="form-control form-control-sm" name="StockQuantity" min="1" />
+            </div>*@
+            <div class="col-md-2">
+                <label class="form-label fw-bold"> Category</label>
+                @Html.DropDownList("CategoryID", null, htmlAttributes: new { @class = "form-select form-select-sm", id = "CategoryID" })
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold"> Upload Image</label>
+                <input name="ImageFile" class="form-control form-control-sm" id="ImageFile" accept="image/jpeg, image/png, image/jpg, image/png" type="file">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label fw-bold" style="visibility:hidden"> Description</label>
+                <button class="btn btn-primary bg-gradient btn-sm" type="submit"><i class="fa fa-save fa-fw"></i> Save</button>
+            </div>
+        </div>
+    }
+</div>
+
+
+<div class="mt-5">
+    @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.Category_wise_Items_View>()
+                                          .Name("grid")
+                                          .Columns(columns =>
+                                          {
+                                              columns.Bound(c => c.CategoryName).Width(30).Title("Category").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                              columns.Bound(c => c.ItemName).Width(50).Title("Item Name").ClientTemplate("<img src='/Items/GetImage?id=#=ItemID#' style='width:35px;height:35px' class='img-thumbnail' />&nbsp;&nbsp; #=ItemName# ").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                              columns.Bound(c => c.UnitPrice).Width(30).Title("Unit Price").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                              columns.Bound(c => c.IsActive).Width(30).Title("Is Active").ClientTemplate("# if (IsActive === true) { #<span class='badge badge-success'><i class='fa fa-check'></i> Active</span># } else { #<span class='badge badge-danger'><i class='fa fa-times'></i> Non Active</span># } #").HeaderHtmlAttributes(new { style = "font-weight:bold;" }).Sortable(false);
+
+                                              if (!string.IsNullOrEmpty(ViewBag.Role as string) && ViewBag.Role == "Admin")
+                                              {
+                                                  columns.Bound(c => c.ItemID).Width(30).Title("Action").ClientTemplate("<a href='/Items/EditItem?id=#=ItemID#' class='btn btn-secondary bg-gradient btn-sm'><i class='fa fa-edit'></i>&nbsp;Edit</a> <a href='/Items/DeleteItem?id=#=ItemID#' class='btn btn-danger bg-gradient btn-sm'><i class='fa fa-trash'></i>&nbsp;Delete</a>").HeaderHtmlAttributes(new { style = "font-weight:bold;" }).Filterable(false).Sortable(false);
+                                              }
+                                          })
+                                          .HtmlAttributes(new { style = "height:500px; font-size:14px" })
+                                          .Scrollable()
+                                          .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                                          .Sortable()
+                                          .Reorderable(reorder => reorder.Columns(true))
+                                          .Navigatable()
+                                          .ColumnMenu()
+                                          .Selectable()
+                                          .Pageable(pageable => pageable
+                                              .Refresh(true)
+                                              .PageSizes(true)
+                                              .ButtonCount(10))
+                                          .DataSource(dataSource => dataSource
+                                              .Ajax()
+                                              .Read(read => read.Action("Items_Read", "Get"))
+                                              .PageSize(10))
+    )
+
+</div>
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]");
+    </script>
+}
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#myTable').DataTable({
+            "pageLength": 5,
+            "lengthMenu": [5, 10, 25, 50, 100],
+            "language": {
+                "lengthMenu": "_MENU_ entries per page",
+                "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                "infoEmpty": "Showing 0 to 0 of 0 entries",
+                "infoFiltered": "(filtered from _MAX_ total entries)",
+                "search": "Search:"
+            }
+        });
+    });
+</script>
+
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#addItemForm').submit(function (e) {
+            if ($('#CategoryID').val() == "") {
+                e.preventDefault();
+                $('#CategoryID').focus();
+                alert("Please select a category.");
+            }
+        });
+    });
+</script>
+
+
+<script>
+
+
+    //************************* Image Size Configuration ***************************
+    $('#ImageFile').change(function () {
+        var fileUpload = $("#ImageFile")[0];
+        var regex = new RegExp("([a-zA-Z0-9\s_\\.\-:])+(.jpg|.png|.gif)$");
+        if (regex.test(fileUpload.value.toLowerCase())) {
+            if (typeof (fileUpload.files) != "undefined") {
+                var reader = new FileReader();
+                reader.readAsDataURL(fileUpload.files[0]);
+                reader.onload = function (e) {
+
+                    var image = new Image();
+                    image.src = e.target.result;
+                    image.onload = function () {
+                        var height = this.height;
+                        var width = this.width;
+                        if (height > 1500 || width > 1500) {
+                            $('#ImageFile').val('');
+                            alertify.error("Height and Width must not exceed 1500 x 1500.");
+                            return false;
+                        }
+                        alertify.success("Uploaded image is Valid");
+                        return true;
+                    };
+                }
+            } else {
+                $('#ImageFile').val('');
+                alertify.error("This browser does not support HTML5.");
+                return false;
+            }
+        } else {
+            $('#ImageFile').val('');
+            alertify.error("Please select a valid Image file.");
+            return false;
+        }
+    });
+
+
+
+
+
+    //************************* Preview Image on Upload ***************************
+    $(document).ready(function () {
+        $('#ImageFile').change(function () {
+            var file = this.files[0];
+
+            if (file.type.indexOf('image') !== -1) {
+                var reader = new FileReader();
+
+                reader.onload = function (e) {
+                    $('#ImgPreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(file);
+            } else {
+                alertify.error('Please select an image file');
+            }
+        });
+
+        $('#ClearButton').click(function () {
+            $('#item').focus();
+            $('#ImgPreview').attr('src', '/Img/icons8_picture_126px_2.png');
+            $('#ImageFile').val('');
+            return confirm('Are you sure you want to reset the form?');
+        });
+    });
+</script>

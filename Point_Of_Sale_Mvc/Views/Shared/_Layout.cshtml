@@ -1,0 +1,239 @@
+﻿
+<!DOCTYPE HTML>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <link rel="icon" href="~/Img/favicon.ico" />
+    <title>@ViewBag.Title | Ixpert-Rest-POS</title>
+
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <link href="~/DashUI/theme.css" rel="stylesheet" />
+    <link href="~/Content/DarkMode.css" rel="stylesheet" />
+    <link href="~/FontAwesome/FontAwesomePro.min.css" rel="stylesheet" />
+
+    <link href="~/Content/alertify/alertify.css" rel="stylesheet" />
+    <link href="~/Content/alertify/themes/default.css" rel="stylesheet" />
+    <script src="~/Content/alertify/alertify.js"></script>
+
+    <link href="~/Swal/sweetalert2.css" rel="stylesheet" />
+    <script src="~/Swal/sweetalert2.js"></script>
+    <script src="~/Scripts/chart.js"></script>
+
+    <script src="~/Scripts/jquery-3.5.1.js"></script>
+    <link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.common.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.silver.min.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/kendo.all.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2020.1.114/kendo.aspnetmvc.min.js")"></script>
+
+    <style>
+
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: "Inter", sans-serif;
+        }
+
+
+        label {
+            font-size: 14px;
+        }
+
+        .bg-custom {
+            background-image: linear-gradient(to right, #2b6a86, #504587)
+        }
+
+        @@media all and (min-width: 992px) {
+            .navbar .nav-item .dropdown-menu {
+                display: none;
+            }
+
+            .navbar .nav-item:hover .nav-link {
+            }
+
+            .navbar .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .navbar .nav-item .dropdown-menu {
+                margin-top: 0;
+            }
+        }
+
+        .blinking {
+            animation: blinkingText 2s infinite;
+        }
+
+        @@keyframes blinkingText {
+            0% {
+                color: red;
+            }
+
+            49% {
+                color: red;
+            }
+
+            50% {
+                color: dodgerblue;
+            }
+
+            100% {
+                color: dodgerblue;
+            }
+        }
+
+        .nav-link {
+            transition: 0.2s;
+            border-radius: 5px;
+            font-size: 14px;
+            /*font-weight: bold;*/
+        }
+
+            .nav-link:hover {
+                background-color: rgba(0, 0, 0, 0.20);
+            }
+
+        table {
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+
+
+<body class="text-dark">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-primary bg-gradient shadow-sm sticky-top">
+        <a class="navbar-brand text-white font-weight-bold" href="#" Style="font-size:24px"> Ixpert-Rest-POS</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fa fa-bars text-white"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item mr-3">
+                    <a class="nav-link text-white" href="/Home/Index"><i class="fa fa-home fa-fw"></i> Home</a>
+                </li>
+
+                <li class="nav-item mr-3">
+                    <a class="nav-link text-white" href="/Categories/CategoriesList"><i class="fa fa-list-ul fa-fw"></i> Categories</a>
+                </li>
+                <li class="nav-item mr-3">
+                    <a class="nav-link text-white" href="/Items/ItemList"><i class="fa fa-utensils fa-fw"></i> Menu Items</a>
+                </li>
+                <li class="nav-item mr-3">
+                    <a class="nav-link text-white" href="/Tables/ManageTables"><i class="fa fa-chair fa-fw"></i> Tables</a>
+                </li>
+                <li class="nav-item mr-3">
+                    <a class="nav-link text-white" href="/Orders/OrderList"><i class="fa fa-shopping-basket fa-fw"></i> Orders</a>
+                </li>
+            </ul>
+
+            <div class="nav-item">
+                <a class="nav-link text-white" href="/Notifications/ManageNotification"><i class="fa fa-info-circle fa-fw"></i> Notification</a>
+            </div>
+
+
+
+
+            <div class="dropdown nav-item1">
+                <a class="nav-link text-white" href="#!" id="darkModeDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-circle-half-stroke fa-fw"></i>  Theme
+                </a>
+                <div class="dropdown-menu" aria-labelledby="darkModeDropdown">
+                    <a class="dropdown-item" href="#!" onclick="setDarkMode('light')"><i class="fa fa-sun fa-fw"></i> Light</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#!" onclick="setDarkMode('dark')"><i class="fa fa-moon fa-fw"></i> Dark</a>
+                </div>
+            </div>
+            <div class="dropdown nav-item1">
+                <a class="nav-link text-white" href="#!" data-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-user fa-fw"></i> Welcome, @Session["Username"]
+                </a>
+                <ul class="dropdown-menu dropdown-menu-left">
+                    <li><a class="dropdown-item" href="#!"><i class="fa fa-user fa-fw"></i> Profile</a></li>
+                    <li><a class="dropdown-item" href="#!"><i class="fa fa-cog fa-fw"></i> Settings</a></li>
+                    <li class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/Users/Logout"><i class="fa fa-power-off fa-fw"></i> Sign Out</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+
+
+
+    <div class="container-fluid mt-5">
+        @RenderBody()
+    </div>
+
+
+
+
+    <footer class="fixed-bottom mb-2">
+        <div class="text-center small">
+            @DateTime.Now.Year - Ixpert-Rest-POS &copy; Developed By: <a href="https://ixpertsolutions.com/" class="font-weight-bold" target="_blank">Ixperts</a>
+        </div>
+    </footer>
+
+
+    <script src="~/Scripts/bootstrap.bundle.js"></script>
+
+
+
+
+
+
+
+    <!--============================================================== Dark/Light Mode Script ===========================================================-->
+    <script>
+        $(document).ready(function () {
+            var darkModeEnabled = localStorage.getItem("darkModeEnabled");
+
+            if (darkModeEnabled === "true") {
+                enableDarkMode();
+            }
+
+
+            function enableDarkMode() {
+                $("body").addClass("dark-mode");
+                $(".dropdown-menu").addClass("dropdown-menu-dark");
+                addDarkModeStylesheet();
+            }
+
+            function disableDarkMode() {
+                $("body").removeClass("dark-mode");
+                $(".dropdown-menu").removeClass("dropdown-menu-dark");
+                removeDarkModeStylesheet();
+            }
+
+            function addDarkModeStylesheet() {
+                if (!$('link[href="/Content/bootstrap-darkly.css"]').length) {
+                    $('head').append('<link href="/Content/bootstrap-darkly.css" rel="stylesheet" />');
+                }
+                $('head').append('<link href="@Url.Content("~/Content/kendo/2020.1.114/kendo.black.min.css")" rel="stylesheet" type="text/css" />');
+            }
+
+            function removeDarkModeStylesheet() {
+                $('link[href="/Content/bootstrap-darkly.css"]').remove();
+                $('link[href="@Url.Content("~/Content/kendo/2020.1.114/kendo.black.min.css")"]').remove();
+            }
+
+
+            window.setDarkMode = function (mode) {
+                if (mode === 'dark') {
+                    enableDarkMode();
+                    localStorage.setItem("darkModeEnabled", "true");
+                } else {
+                    disableDarkMode();
+                    localStorage.setItem("darkModeEnabled", "false");
+                }
+            };
+        });
+    </script>
+</body>
+</html>

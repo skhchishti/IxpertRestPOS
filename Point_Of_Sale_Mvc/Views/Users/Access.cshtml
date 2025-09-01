@@ -1,0 +1,75 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>User Authentication</title>
+    <link rel="icon" href="~/Img/favicon.ico" />
+
+    <link href="~/DashUI/theme.css" rel="stylesheet" />
+
+    <link href="~/Swal/sweetalert2.css" rel="stylesheet" />
+    <script src="~/Swal/sweetalert2.js"></script>
+    <script src="~/Scripts/chart.js"></script>
+
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+
+        body {
+            font-family: "Roboto", sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div>
+    </div>
+</body>
+</html>
+
+<script>
+
+    function promptPassword() {
+        Swal.fire({
+            title: 'Restaurant POS',
+            text: 'Enter password to access this application:',
+            input: 'password',
+            inputAttributes: {
+                autocapitalize: 'off',
+                autocorrect: 'off'
+            },
+            confirmButtonText: 'Submit',
+            showCancelButton: true,
+            showLoaderOnConfirm: true,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            preConfirm: (password) => {
+                if (!password) {
+                    Swal.showValidationMessage('Password is required');
+                }
+                if (password === '263523652') {
+                    return password;
+                } else {
+                    Swal.showValidationMessage('Access Denied!');
+                }
+            },
+        }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '@Url.Action("Login", "Users")';
+        } else if (result.dismiss === Swal.DismissReason.cancel) {
+            window.location.href = '@Url.Action("Access", "Users")';
+        }
+        });
+    };
+
+    window.onload = function () {
+        promptPassword();
+    };
+</script>
+
+<script src="~/Scripts/jquery-3.5.1.js"></script>
+<script src="~/Scripts/bootstrap.bundle.js"></script>

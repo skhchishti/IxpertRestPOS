@@ -1,0 +1,61 @@
+﻿@model Point_Of_Sale_Mvc.Models.Item
+
+@{
+    ViewBag.Title = "Delete Item";
+}
+
+
+<h3 class="font-weight-bold">Delete Menu Item</h3>
+<p>Are you sure you want to delete this? This cannot be reversed.</p>
+<br />
+
+
+<div class="card">
+    <div class="container mt-3">
+        <div class="card-body row">
+            <div class="col-md-8">
+                <table class="table table-bordered text-dark">
+                    <tr>
+                        <th>Item Name</th>
+                        <td>@Model.ItemName</td>
+                    </tr>
+                    <tr>
+                        <th>Description</th>
+                        <td>@Model.Description</td>
+                    </tr>
+                    <tr>
+                        <th>Unit Price</th>
+                        <td>$ @Model.UnitPrice</td>
+                    </tr>
+                    <tr>
+                        <th>Size</th>
+                        <td>@Model.Size</td>
+                    </tr>
+                    <tr>
+                        <th>Category</th>
+                        <td>@Model.Category.CategoryName</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="col-md-2">
+                <img src="/Items/GetImage?id=@Model.ItemID" class="img-thumbnail" width="125" />
+            </div>
+        </div>
+    </div>
+    <br />
+
+
+    <div class="card-footer mt-5">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <div class="">
+                <a href="/Items/ItemList" class="btn btn-secondary bg-gradient btn-sm"><i class="fa fa-arrow-left"></i> Go Back</a>
+                <button type="submit" class="btn btn-danger bg-gradient btn-sm"><i class="fa fa-trash"></i> Delete </button>
+            </div>
+        }
+    </div>
+</div>
+
+

@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Point_Of_Sale_Mvc.Models.Notification>
+
+@{
+    ViewBag.Title = "Manage Notification";
+}
+
+<h3 class="font-weight-bold">Notifications</h3>
+<hr />
+
+@foreach (var item in Model)
+{
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <b class="col-md-3">Description:</b>
+                        <div class="col-md-9">@item.Notification1</div>
+                    </div>
+                    <div class="row mt-5">
+                        <b class="col-md-3">Font Family:</b>
+                        <div class="col-md-9">@item.FontFamily</div>
+                    </div>
+                    <div class="row mt-5">
+                        <b class="col-md-3">Font Color:</b>
+                        <div class="col-md-9">@item.FontColor</div>
+                    </div>
+                    <div class="row mt-5">
+                        <b class="col-md-3">Font Size:</b>
+                        <div class="col-md-9">@item.FontSize Px</div>
+                    </div>
+                    <div class="row mt-5">
+                        <b class="col-md-3">Speed:</b>
+                        <div class="col-md-9">@item.Speed Seconds</div>
+                    </div>
+                    <div class="row mt-5">
+                        <b class="col-md-3">Last Updated:</b>
+                        <div class="col-md-9">@item.ModifiedOn</div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a class="btn btn-success bg-gradient" href="/Notifications/UpdateNotif?id=@item.NotificationID"><i class="fa fa-edit"></i> Update</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]");
+    </script>
+}
+@if (ViewBag.Error != null)
+{
+    <script>
+        alertify.error("@ViewBag.Error");
+    </script>
+}

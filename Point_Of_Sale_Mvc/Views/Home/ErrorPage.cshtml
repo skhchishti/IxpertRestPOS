@@ -1,0 +1,32 @@
+﻿
+@{
+    ViewBag.Title = "Error Page";
+    Layout = null;
+}
+
+
+<div class="error-page" style="font-family:'Segoe UI'">
+    <h2 class="headline text-red"> 404 &nbsp;</h2>
+    <br />
+    <div class="error-content">
+        <div class="font-weight-bold" style="font-size:22px"><i class="fa fa-warning text-red"></i> ACCESS DENIED!</div>
+        <br />
+        <p style="font-size:16px">
+            Looks like you don't have access to this document.<br />
+            You may <a href="/Home/Index" class="font-weight-bold"> Return to dashboard.</a>
+        </p>
+    </div>
+</div>
+
+
+
+
+
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        alertify.error("@TempData["ErrorMessage"]");
+    </script>
+
+}

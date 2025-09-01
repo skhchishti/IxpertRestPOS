@@ -1,0 +1,63 @@
+﻿@model Point_Of_Sale_Mvc.Models.Stock
+
+@{
+    ViewBag.Title = "Delete Stock";
+}
+
+<h3 class="font-weight-bold">Delete Stock</h3>
+<p>Are you sure you want to delete this? This cannot be reversed.</p>
+<br />
+
+<div class="card p-3">
+    <div class="container">
+        <table class="table table-bordered text-dark mt-5">
+            <tr>
+                <th>Supplier</th>
+                <td>@Model.Supplier.SupplierName</td>
+            </tr>
+            <tr>
+                <th>Item</th>
+                <td>@Model.Item.ItemName</td>
+            </tr>
+            <tr>
+                <th>Stock Quantity</th>
+                <td>@Model.StockQuantity</td>
+            </tr>
+            <tr>
+                <th>Size</th>
+                <td>@Model.PurchaseDate</td>
+            </tr>
+            <tr>
+                <th>Category</th>
+                <td>@Model.PurchasedBy</td>
+            </tr>
+        </table>
+        <br />
+    </div>
+
+
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="mt-5">
+            <a class="btn bg-gradient btn-light" href="/Stocks/StockInventory"><i class="fa fa-arrow-left"></i> Go Back</a>
+            <button type="submit" class="btn  btn-danger bg-gradient"><i class="fa fa-trash"></i> Delete</button>
+        </div>
+    }
+</div>
+
+
+
+
+
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}

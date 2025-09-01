@@ -1,0 +1,103 @@
+﻿@model Point_Of_Sale_Mvc.Models.Table
+
+
+@{
+    ViewBag.Title = "Edit Table";
+}
+
+<h3 class="font-weight-bold">Edit Table</h3>
+<br />
+
+@using (Html.BeginForm())
+{
+
+    <div class="">
+        <div class="card">
+
+            @Html.HiddenFor(model => model.TableID)
+
+            <div class="container card-body mt-5">
+                <div class="row">
+                    <div class="col-lg-2 mt-1 font-weight-bold text-right">
+                        Table Number
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" name="TableNumber" class="form-control form-control-sm" value="@Model.TableNumber" autofocus />
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-lg-2 mt-1 font-weight-bold text-right">
+                        Seating Capacity
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select form-select-sm" name="SeatingCapacity">
+                            <option value="" class="alert alert-primary fw-bold">- Select Capacity -</option>
+                            <option value="2-4 Persons" @(Model.SeatingCapacity == "2-4 Persons" ? "selected" : "")>2-4 Persons</option>
+                            <option value="5-10 Persons" @(Model.SeatingCapacity == "5-10 Persons" ? "selected" : "")>5-10 Persons</option>
+                            <option value="11-15 Persons" @(Model.SeatingCapacity == "11-15 Persons" ? "selected" : "")>11-15 Persons</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-lg-2 mt-1 font-weight-bold text-right">
+                        Seating Location
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select form-select-sm" name="Location">
+                            <option value="" class="alert alert-primary fw-bold">- Select Location -</option>
+                            <option value="Main Hall" @(Model.Location == "Main Hall" ? "selected" : "")>Main Hall</option>
+                            <option value="Family Hall" @(Model.Location == "Family Hall" ? "selected" : "")>Family Hall</option>
+                            <option value="Outdoor" @(Model.Location == "Outdoor" ? "selected" : "")>Outdoor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-2 mt-1 font-weight-bold text-right">
+                        Is Available
+                    </div>
+                    <div class="col-md-2 mt-1">
+                        <div class="custom-control custom-checkbox mr-sm-2">
+                            <input type="checkbox" class="custom-control-input" id="IsAvailable" name="IsAvailable" value="1" @(Model.IsAvailable.GetValueOrDefault() ? "checked" : "")>
+                            <label class="custom-control-label font-weight-bold" for="IsAvailable"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+
+
+            <div class="card-footer mt-5">
+                <a class="btn btn-secondary bg-gradient btn-sm" href="/Tables/ManageTables"><i class="fa fa-arrow-left"></i> Go Back</a>
+                <button type="submit" class="btn btn-primary bg-gradient btn-sm "><i class="fa fa-save"></i> Update</button>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]");
+    </script>
+}
+@if (ViewBag.Error != null)
+{
+    <script>
+        Swal.fire({
+            text: "@ViewBag.Error",
+            icon: "error",
+            title: "Error",
+        });
+    </script>
+}

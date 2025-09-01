@@ -1,0 +1,163 @@
+﻿@model Point_Of_Sale_Mvc.Models.Table
+
+@{
+    ViewBag.Title = "Tables";
+}
+
+<h3 class="font-weight-bold">Manage Tables</h3>
+<br />
+
+<div class="card">
+    <div class="card-header h4">Add Table</div>
+    @using (Html.BeginForm("ManageTables", "Tables", FormMethod.Post, new { id = "tableForm" }))
+    {
+        <div class="card-body row gx-1">
+            <div class="col-lg-2">
+                <label class="form-label fw-bold"> Table Number / Name</label>
+                <input type="text" class="form-control form-control-sm" name="TableNumber" id="table" autofocus required />
+            </div>
+
+            <div class="col-lg-2">
+                <label class="form-label fw-bold"> Seating Capacity</label>
+                <select class="form-select form-select-sm" name="SeatingCapacity" required>
+                    <option value="" class="alert alert-primary font-weight-bold">- Select -</option>
+                    <option>2-4 Persons</option>
+                    <option>5-10 Persons</option>
+                    <option>11-15 Persons</option>
+                </select>
+            </div>
+
+            <div class="col-lg-2">
+                <label class="form-label fw-bold"> Location</label>
+                <select class="form-select form-select-sm" name="Location">
+                    <option value="" class="alert alert-primary font-weight-bold">- Select -</option>
+                    <option>Main Hall</option>
+                    <option>Family Hall</option>
+                    <option>Outdoor</option>
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label fw-bold" style="visibility:hidden"> Description</label>
+                <button type="submit" id="submitBtn" class="btn btn-primary btn-sm bg-gradient "><i class="fa fa-save fa-fw"></i> Save </button>
+            </div>
+        </div>
+    }
+</div>
+
+
+<div class="mt-5">
+    @(Html.Kendo().Grid<Point_Of_Sale_Mvc.Models.Table>()
+                                                .Name("grid")
+                                                .Columns(columns =>
+                                                {
+                                                    columns.Select().Width(100);
+                                                    columns.Bound(c => c.TableNumber).Title("Table Number").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                                    columns.Bound(c => c.SeatingCapacity).Title("Seating Capacity").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                                    columns.Bound(c => c.Location).Title("Location").HeaderHtmlAttributes(new { style = "font-weight:bold;" });
+                                                    columns.Bound(c => c.IsAvailable).Title("Is Available").ClientTemplate("# if (IsAvailable === true) { #<span class='badge badge-success'><i class='fa fa-check'></i> Active</span># } else { #<span class='badge badge-danger'><i class='fa fa-times'></i></span># } #").HeaderHtmlAttributes(new { style = "font-weight:bold;" }).Sortable(false);
+                                                    if (!string.IsNullOrEmpty(ViewBag.Role as string) && ViewBag.Role == "Admin")
+                                                    {
+                                                        columns.Bound(c => c.TableID).Title("").ClientTemplate("<a href='/Tables/EditTable?id=#=TableID#' class='btn btn-secondary bg-gradient btn-sm'><i class='fa fa-edit'></i>&nbsp;Edit</a>").Filterable(false).Sortable(false);
+                                                    }
+                                                })
+                                                .HtmlAttributes(new { style = "height:500px; font-size:14px" })
+                                                .Scrollable()
+                                                .Selectable(selectable => selectable
+                                                    .Mode(GridSelectionMode.Multiple)
+                                                    .Type(GridSelectionType.Row))
+                                                .Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                                                .Sortable()
+                                                .Reorderable(reorder => reorder.Columns(true))
+                                                .Navigatable()
+                                                .ColumnMenu()
+                                                .Pageable(pageable => pageable
+                                                    .Refresh(true)
+                                                    .PageSizes(true)
+                                                    .ButtonCount(10))
+                                                    .NoRecords("No Data to Display")
+                                                .DataSource(dataSource => dataSource
+                                                    .Ajax()
+                                                    .Read(read => read.Action("TablesRead", "Get"))
+                                                    .PageSize(20))
+                                                    .ToolBar(toolbar =>
+                                                    {
+                                                        toolbar.Template(@<text>
+                                                            @if (!string.IsNullOrEmpty(ViewBag.Role as string) && ViewBag.Role == "Admin")
+                                                            {
+                                                                <button class="btn btn-danger bg-gradient btn-sm" style="float:right" id="deleteSelected"><i class="fa fa-trash"></i> Delete Selected Record(s)</button>
+                                                            }
+                                                        </text>);
+                                                            })
+    )
+</div>
+
+
+
+
+
+<script>
+    //=================================================== Delete Multiple Records in Grid ============================================
+
+    $("#deleteSelected").click(function () {
+        var grid = $("#grid").data("kendoGrid");
+        var selectedIds = [];
+
+        grid.select().each(function () {
+            var dataItem = grid.dataItem(this);
+            selectedIds.push(dataItem.TableID);
+        });
+
+        if (selectedIds.length > 0) {
+            Swal.fire({
+                title: 'Are You Sure?',
+                text: 'You want to delete selected record(s) permanently?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: 'grey',
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Tables/DeleteMultiple',
+                        type: 'POST',
+                        data: { ids: selectedIds },
+                        success: function (result) {
+                            if (result.success) {
+                                alertify.success(result.message);
+                            } else {
+                                alertify.error(result.message);
+                            }
+                            grid.dataSource.read();
+                        },
+                        error: function (error) {
+                        }
+                    });
+                }
+            });
+        } else {
+            Swal.fire({
+                title: "No record selected.",
+                icon: "info"
+            });
+        }
+    });
+</script>
+
+
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alertify.success("@TempData["Success"]");
+    </script>
+}
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]");
+
+    </script>
+}

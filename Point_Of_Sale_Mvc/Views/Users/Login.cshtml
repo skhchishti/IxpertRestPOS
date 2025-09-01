@@ -1,0 +1,252 @@
+﻿@model Point_Of_Sale_Mvc.Models.User
+
+@{
+    ViewBag.Title = "Sign In";
+    Layout = null;
+}
+
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>@ViewBag.Title | Ixpert-Rest-POS</title>
+    <link rel="icon" href="~/Img/favicon.ico" />
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <link href="~/DashUI/theme.css" rel="stylesheet" />
+    <link href="~/Content/DarkMode.css" rel="stylesheet" />
+    <link href="~/FontAwesome/FontAwesomePro.min.css" rel="stylesheet" />
+
+    <link href="~/Content/alertify/alertify.css" rel="stylesheet" />
+    <link href="~/Content/alertify/themes/bootstrap.css" rel="stylesheet" />
+    <script src="~/Content/alertify/alertify.js"></script>
+
+    <script src="~/aos/aos.js"></script>
+    <link href="~/aos/aos.css" rel="stylesheet" />
+
+
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: "Inter", sans-serif;
+            font-size: 14px;
+        }
+
+        .card {
+            margin-top: 35%;
+        }
+
+        .blinking {
+            animation: blinkingText 2s infinite;
+        }
+
+        @@keyframes blinkingText {
+            0% {
+                color: red;
+            }
+
+            49% {
+                color: red;
+            }
+
+            50% {
+                color: dodgerblue;
+            }
+
+            100% {
+                color: dodgerblue;
+            }
+        }
+
+        .dropdown-menu.dropdown-menu-start {
+            left: auto;
+            right: 0;
+        }
+
+
+        body.dark-mode {
+            background-image: url(../../Img/Dark-color-desktop-backgrounds.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+
+
+
+
+
+<body class="">
+    <nav class="navbar navbar-light bg-transparent">
+        <a class="navbar-brand text-primary font-weight-bold" href="#" Style="font-size:24px"> Ixpert-Rest-POS</a>
+        <div class="dropdown ml-auto">
+            <a class="btn btn-primary bg-gradient" href="#" id="darkModeDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa fa-circle-half-stroke"></i> Theme
+            </a>
+            <div class="dropdown-menu dropdown-menu-start" aria-labelledby="darkModeDropdown">
+                <a class="dropdown-item" href="#" onclick="setDarkMode('light')"><i class="fa fa-sun fa-fw"></i> Light</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="#" onclick="setDarkMode('dark')"><i class="fa fa-moon fa-fw"></i> Dark</a>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <div class="container d-flex flex-column">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6 col-xxl-4 py-xl-0">
+                <!-- Card-->
+                <div class="card shadow" data-aos="zoom-in">
+                    <!-- Card body-->
+                    <div class="card-body p-5">
+                        <div class="mb-4">
+                            <h2 class="fw-bold">Sign In</h2>
+                            <p class="mb-6">Please enter your login information.</p>
+                        </div>
+                        <!-- Form-->
+                        @using (Html.BeginForm("Login", "Users", FormMethod.Post, new { id = "LoginForm" }))
+                        {
+                            <form id="LoginForm">
+                                <!-- Username-->
+                                <div class="mb-6">
+                                    <label class="form-label font-weight-bold">Username</label>
+                                    <input type="text" id="userName" name="userName" class="form-control form-control-sm" value="" placeholder="Enter Username" aria-describedby="userName" autofocus required>
+                                </div>
+
+                                <!-- Password-->
+                                <div class="mb-6">
+                                    <label class="form-label font-weight-bold">Password</label>
+                                    <input type="password" id="password" name="password" class="form-control form-control-sm" placeholder="Enter Password" aria-describedby="pass" required>
+                                </div>
+
+                                <div>
+                                    <div class="d-grid">
+                                        <button type="submit" id="submitButton" class="btn btn-primary btn-sm bg-gradient">
+                                            Login
+                                        </button>
+                                    </div>
+                                </div>
+                                <p id="msg" class="mt-4 text-center"></p>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    @*<footer class="text-center fixed-bottom">
+        <div class="container">
+            <section class="py-1">
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" target="_blank" href="https://www.facebook.com/Ixpert" role="button" data-mdb-ripple-color="dark">
+                    <i class="fab fa-facebook fa-lg"></i>
+                </a>
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" role="button" data-mdb-ripple-color="dark">
+                    <i class="fab fa-instagram fa-lg"></i>
+                </a>
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" target="_blank" href="https://wa.link/tf1tx9" role="button" data-mdb-ripple-color="dark">
+                    <i class="fab fa-whatsapp fa-lg"></i>
+                </a>
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" href="https://www.linkedin.com/in/Ixpert/" role="button" data-mdb-ripple-color="dark">
+                    <i class="fab fa-linkedin fa-lg"></i>
+                </a>
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" href="https://github.com/Ixpert" role="button" data-mdb-ripple-color="dark">
+                    <i class="fab fa-github fa-lg"></i>
+                </a>
+                <a data-mdb-ripple-init class="btn btn-floating btn-lg text-primary m-1" href="mailto:skhchishti@gmail.com" role="button" data-mdb-ripple-color="dark">
+                    <i class="fas fa-envelope fa-lg"></i>
+                </a>
+            </section>
+        </div>
+
+        <div class="text-center p-3">
+            @DateTime.Now.Year - Ixpert-Rest-POS &copy; Developed By: <a href="https://ixpertsolutions.com/" class="font-weight-bold" target="_blank">Ixpert</a>
+        </div>
+    </footer>*@
+
+
+    <script src="~/Scripts/jquery-3.5.1.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.js"></script>
+
+</body>
+</html>
+
+
+
+
+
+
+<!--============================================================== Dark/Light Mode Script ===========================================================-->
+<script>
+    $(document).ready(function () {
+        var darkModeEnabled = localStorage.getItem("darkModeEnabled");
+
+        if (darkModeEnabled === "true") {
+            enableDarkMode();
+        }
+
+
+        function enableDarkMode() {
+            $("body").addClass("dark-mode");
+            $(".dropdown-menu").addClass("dropdown-menu-dark");
+        }
+
+        function disableDarkMode() {
+            $("body").removeClass("dark-mode");
+            $(".dropdown-menu").removeClass("dropdown-menu-dark");
+        }
+
+
+        window.setDarkMode = function (mode) {
+            if (mode === 'dark') {
+                enableDarkMode();
+                localStorage.setItem("darkModeEnabled", "true");
+            } else {
+                disableDarkMode();
+                localStorage.setItem("darkModeEnabled", "false");
+            }
+        };
+    });
+</script>
+
+
+
+<script>
+    AOS.init();
+</script>
+
+
+
+
+
+@if (ViewBag.Error != null)
+{
+    <script>
+        alertify.error("@ViewBag.Error")
+    </script>
+}
+
+@if (ViewBag.Success != null)
+{
+    <script>
+        alertify.success("@ViewBag.Success")
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alertify.error("@TempData["Error"]")
+    </script>
+}
+
+
+
+
